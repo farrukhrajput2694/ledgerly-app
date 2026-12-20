@@ -1,0 +1,15 @@
+﻿Ledgerly update hosting (1 minute)
+
+1. Go to https://app.netlify.com/drop
+2. Drag the "release" folder onto the page.
+3. Netlify will give you a URL like: https://something.netlify.app
+4. In the Ledgerly app: Settings -> App updates -> paste:
+   https://something.netlify.app/update.json
+   then tap "Check for update".
+
+For future updates:
+- Replace release/Ledgerly.apk with the new APK
+- Edit release/update.json: bump "version" and keep apkUrl pointing to your hosted Ledgerly.apk
+- Re-upload the release folder (or update the same site)
+
+Note: Sideloaded Android apps cannot silently auto-update. The app can check/download the new APK, but Android will ask you to confirm installation.

@@ -1,0 +1,5 @@
+﻿{
+    "apkUrl":  "https://heartfelt-florentine-2fc532.netlify.app/Ledgerly.apk",
+    "version":  "1.7",
+    "notes":  "Clearer loan tracking (person + lent/borrowed + settled), month navigation, and clearer balance labels."
+}
