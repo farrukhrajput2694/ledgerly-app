@@ -1,5 +1,6 @@
 ﻿{
-    "apkUrl":  "https://heartfelt-florentine-2fc532.netlify.app/Ledgerly.apk",
-    "version":  "1.7",
-    "notes":  "Clearer loan tracking (person + lent/borrowed + settled), month navigation, and clearer balance labels."
+  "version": "1.8",
+  "versionCode": 9,
+  "apkUrl": "https://github.com/ledgerly-app/ledgerly-app/releases/latest/download/Ledgerly.apk",
+  "notes": "Major upgrade: dedicated Debts screen, repayment actions, due dates, monthly budgets without pop-ups, safer photo storage, and faster add/edit flow."
 }

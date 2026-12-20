@@ -204,7 +204,7 @@
     border-top: 1px solid rgba(127,139,160,.12);
   }
   html[data-theme="light"] .bottom-nav { background: rgba(245,247,251,.9); }
-  .nav-inner { max-width: 720px; margin: 0 auto; display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; align-items: end; }
+  .nav-inner { max-width: 760px; margin: 0 auto; display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; align-items: end; }
   .nav-item { min-height: 56px; border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: var(--muted); font-size: 10px; font-weight: 750; }
   .nav-item .ni { font-size: 20px; line-height: 1; }
   .nav-item.active { color: var(--accent); background: rgba(126,231,135,.08); }
@@ -285,6 +285,33 @@
     .form-grid .full { grid-column: auto; }
     .hero { padding: 16px; }
   }
+  /* Debts / budgets / details */
+  .debt-tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin: 0 2px 12px; scrollbar-width: none; }
+  .debt-tabs::-webkit-scrollbar { display: none; }
+  .budget-strip { margin-bottom: 16px; display: grid; gap: 10px; }
+  .budget-strip .top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .budget-strip .big { font-size: 20px; font-weight: 850; letter-spacing: -.4px; font-variant-numeric: tabular-nums; }
+  .budget-strip .cap { font-size: 12px; color: var(--muted); font-weight: 700; }
+  .details-toggle { width: 100%; min-height: 42px; border-radius: 12px; background: var(--panel-2); border: 1px solid var(--line); color: var(--muted); font-size: 13px; font-weight: 750; margin-bottom: 12px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .details-toggle span { transition: transform .2s ease; }
+  .details-toggle.open span { transform: rotate(180deg); }
+  .budget-cat-row { display: grid; grid-template-columns: 1fr 120px; gap: 10px; align-items: center; padding: 9px 0; border-bottom: 1px solid rgba(127,139,160,.1); }
+  .budget-cat-row:last-child { border-bottom: 0; }
+  .budget-cat-row .name { font-size: 14px; font-weight: 700; }
+  .budget-cat-row input { min-height: 42px; }
+  .debt-row-actions { display: flex; gap: 6px; margin-left: 4px; flex: 0 0 auto; }
+  .debt-row-actions button { min-height: 34px; padding: 0 10px; border-radius: 10px; background: var(--panel-2); border: 1px solid var(--line); color: var(--muted); font-size: 11px; font-weight: 800; }
+  .debt-row-actions button.repay { color: var(--income); border-color: rgba(89,217,153,.25); background: var(--income-soft); }
+  .person-row { display: flex; align-items: center; gap: 12px; padding: 12px 4px; border-bottom: 1px solid rgba(127,139,160,.1); }
+  .person-row:last-child { border-bottom: 0; }
+  .person-avatar { width: 40px; height: 40px; border-radius: 13px; background: var(--panel-2); border: 1px solid var(--line); display: grid; place-items: center; font-weight: 850; font-size: 15px; flex: 0 0 auto; }
+  .person-body { flex: 1; min-width: 0; }
+  .person-name { font-size: 14px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .person-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .person-amount { font-size: 15px; font-weight: 850; font-variant-numeric: tabular-nums; }
+  .badge { display: inline-block; padding: 3px 7px; border-radius: 999px; font-size: 10px; font-weight: 850; letter-spacing: .03em; background: var(--panel-2); color: var(--muted); }
+  .badge.overdue { background: var(--expense-soft); color: var(--expense); }
+  .badge.open { background: var(--blue-soft); color: var(--blue); }
 </style>
 </head>
 <body>
@@ -337,8 +364,10 @@
         <button class="action" id="qaAddExpense"><div class="ico red">−</div><div class="txt">Expense</div></button>
         <button class="action" id="qaAddIncome"><div class="ico green">+</div><div class="txt">Income</div></button>
         <button class="action" id="qaAddLoan"><div class="ico blue">🤝</div><div class="txt">Loan</div></button>
-        <button class="action" id="qaInsights"><div class="ico gold">◔</div><div class="txt">Insights</div></button>
+        <button class="action" id="qaDebts"><div class="ico gold">👥</div><div class="txt">Debts</div></button>
       </div>
+
+      <div class="budget-strip card pad" id="budgetStrip"></div>
 
       <div class="desktop-grid">
         <section class="section">
@@ -389,12 +418,47 @@
       </section>
     </main>
 
+    <!-- DEBTS -->
+    <main id="page-debts" class="page hidden">
+      <section class="section">
+        <div class="section-head">
+          <h2>Debts &amp; loans</h2>
+          <button class="link-btn" id="addDebtBtn">+ Add loan</button>
+        </div>
+        <div class="insight-grid" id="debtSummary"></div>
+        <div class="debt-tabs" id="debtTabs">
+          <button class="filter-chip active" data-debtfilter="owed">Owed to me</button>
+          <button class="filter-chip" data-debtfilter="owe">I owe</button>
+          <button class="filter-chip" data-debtfilter="settled">Settled</button>
+          <button class="filter-chip" data-debtfilter="all">All</button>
+        </div>
+        <div class="card pad" style="margin-bottom:14px;">
+          <div class="section-head" style="margin:0 0 6px;">
+            <h2 style="font-size:16px;">People</h2>
+            <span class="subtle" id="debtPersonHint">Tap a person to filter</span>
+          </div>
+          <div id="debtPeople"></div>
+        </div>
+        <div class="card pad">
+          <div class="section-head" style="margin:0 0 10px;">
+            <h2 style="font-size:16px;">Loan activity</h2>
+            <span class="subtle" id="debtCount">0 loans</span>
+          </div>
+          <div class="tx-list" id="debtTxList"></div>
+        </div>
+      </section>
+    </main>
+
     <!-- INSIGHTS -->
     <main id="page-insights" class="page hidden">
       <section class="section">
         <div class="section-head">
           <h2>Insights</h2>
-          <button class="pill-btn" id="insightsMonthBtn" style="min-height:36px;font-size:12px;">This month</button>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <button class="pill-btn" id="insPrevBtn" style="min-height:36px;padding:0 10px;font-size:12px;">‹</button>
+            <button class="pill-btn" id="insightsMonthBtn" style="min-height:36px;font-size:12px;">This month</button>
+            <button class="pill-btn" id="insNextBtn" style="min-height:36px;padding:0 10px;font-size:12px;">›</button>
+          </div>
         </div>
         <div class="insight-grid">
           <div class="insight-card">
@@ -519,6 +583,7 @@
     <div class="nav-inner">
       <button class="nav-item active" data-page="home" aria-label="Home"><span class="ni">⌂</span><span>Home</span></button>
       <button class="nav-item" data-page="history" aria-label="History"><span class="ni">☰</span><span>History</span></button>
+      <button class="nav-item" data-page="debts" aria-label="Debts"><span class="ni">🤝</span><span>Debts</span></button>
       <div class="nav-add-wrap"><button class="nav-add" id="addBtn" aria-label="Add transaction">+</button></div>
       <button class="nav-item" data-page="insights" aria-label="Insights"><span class="ni">◔</span><span>Insights</span></button>
       <button class="nav-item" data-page="settings" aria-label="Settings"><span class="ni">⚙</span><span>Settings</span></button>
@@ -559,25 +624,27 @@
         <label class="field-label">Category</label>
         <div class="cat-grid" id="catGrid"></div>
 
-        <label class="field-label">Photo (optional)</label>
-        <div class="image-picker">
-          <button type="button" class="img-thumb-btn" id="imgPickBtn" aria-label="Add photo">
-            <span class="cam" id="imgPickIcon">📷</span>
-            <span id="imgPickText">Add photo</span>
-          </button>
-          <input type="file" id="imgInputGallery" accept="image/*" class="hidden">
-          <input type="file" id="imgInputCamera" accept="image/*" capture="environment" class="hidden">
-          <div class="img-actions">
-            <div class="subtle" id="imgHelp">Attach a receipt or photo. Saved on this device.</div>
-            <div class="btn-row">
-              <button type="button" class="btn btn-secondary" id="imgCameraBtn" style="min-height:36px;padding:0 12px;font-size:12px;">Take photo</button>
-              <button type="button" class="btn btn-secondary" id="imgGalleryBtn" style="min-height:36px;padding:0 12px;font-size:12px;">Choose from gallery</button>
+        <button type="button" class="details-toggle" id="detailsToggle">More details <span>▾</span></button>
+        <div id="detailFields" class="hidden">
+          <label class="field-label">Photo (optional)</label>
+          <div class="image-picker">
+            <button type="button" class="img-thumb-btn" id="imgPickBtn" aria-label="Add photo">
+              <span class="cam" id="imgPickIcon">📷</span>
+              <span id="imgPickText">Add photo</span>
+            </button>
+            <input type="file" id="imgInputGallery" accept="image/*" class="hidden">
+            <input type="file" id="imgInputCamera" accept="image/*" capture="environment" class="hidden">
+            <div class="img-actions">
+              <div class="subtle" id="imgHelp">Attach a receipt or photo. Stored safely on this device.</div>
+              <div class="btn-row">
+                <button type="button" class="btn btn-secondary" id="imgCameraBtn" style="min-height:36px;padding:0 12px;font-size:12px;">Take photo</button>
+                <button type="button" class="btn btn-secondary" id="imgGalleryBtn" style="min-height:36px;padding:0 12px;font-size:12px;">Choose from gallery</button>
+              </div>
+              <button type="button" class="img-remove hidden" id="imgRemoveBtn">Remove photo</button>
             </div>
-            <button type="button" class="img-remove hidden" id="imgRemoveBtn">Remove photo</button>
           </div>
-        </div>
 
-        <div class="form-grid">
+          <div class="form-grid">
           <div>
             <label class="field-label" for="dateInput">Date</label>
             <input class="field-input" id="dateInput" type="date" required>
@@ -589,6 +656,10 @@
           <div id="loanFields" class="full hidden">
             <label class="field-label" for="personInput">Person name</label>
             <input class="field-input" id="personInput" type="text" maxlength="60" placeholder="e.g. Ali / Sara">
+          </div>
+          <div id="loanDueWrap" class="full hidden">
+            <label class="field-label" for="dueDateInput">Due date (optional)</label>
+            <input class="field-input" id="dueDateInput" type="date">
           </div>
           <div id="loanDirWrap" class="full hidden">
             <label class="field-label">Loan direction</label>
@@ -602,13 +673,34 @@
               <input type="checkbox" id="loanSettled" style="width:18px;height:18px;"> Mark as settled
             </label>
           </div>
+          </div>
         </div>
 
         <div class="sheet-actions">
           <button type="submit" class="save-btn expense-mode" id="saveBtn">Save expense</button>
           <button type="button" class="btn btn-secondary btn-block hidden" id="cancelEditBtn">Cancel edit</button>
+          <button type="button" class="btn btn-danger btn-block hidden" id="deleteEditBtn">Delete this transaction</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- Budget sheet -->
+  <div class="sheet-overlay" id="budgetOverlay" aria-hidden="true">
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="budgetTitle">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head">
+        <h2 id="budgetTitle">Monthly budgets</h2>
+        <button class="close-btn" id="budgetClose" aria-label="Close">✕</button>
+      </div>
+      <label class="field-label" for="monthlyBudgetInput">Overall monthly budget</label>
+      <input class="field-input" id="monthlyBudgetInput" type="number" min="0" step="0.01" inputmode="decimal" placeholder="e.g. 50000">
+      <p class="setting-help">Set 0 to remove. Category limits are optional.</p>
+      <label class="field-label" style="margin-top:18px;">Category limits</label>
+      <div id="budgetCatList"></div>
+      <div class="sheet-actions">
+        <button type="button" class="save-btn" id="saveBudgetBtn">Save budgets</button>
+      </div>
     </div>
   </div>
 
@@ -624,8 +716,8 @@
   "use strict";
 
   var KEY = "ledgerly.v1";
-  var APP_VERSION = "1.6";
-  var DEFAULT_UPDATE_URL = "https://heartfelt-florentine-2fc532.netlify.app/update.json";
+  var APP_VERSION = "1.8";
+  var DEFAULT_UPDATE_URL = "https://github.com/ledgerly-app/ledgerly-app/releases/latest/download/update.json";
   var CATS = {
     expense: [
       ["Food", "🍔"], ["Transport", "🚗"], ["Shopping", "🛍️"], ["Bills", "🧾"],
@@ -655,11 +747,14 @@
       debt: String(t.debt || ""),
       person: String(t.person || t.debt || ""),
       loanDir: t.loanDir === "borrowed" ? "borrowed" : (t.loanDir === "lent" ? "lent" : (type === "loan" ? (t.category === "Borrowed" ? "borrowed" : "lent") : null)),
+      dueDate: String(t.dueDate || ""),
       settled: !!t.settled,
+      settledDate: String(t.settledDate || ""),
+      imageId: (typeof t.imageId === "string" && t.imageId) ? t.imageId : null,
       image: (typeof t.image === "string" && t.image.indexOf("data:image/") === 0) ? t.image : null,
       createdAt: Number(t.createdAt || Date.now())
     };
-    if (tx.type !== "loan") { tx.loanDir = null; tx.settled = false; tx.person = ""; tx.debt = ""; }
+    if (tx.type !== "loan") { tx.loanDir = null; tx.settled = false; tx.person = ""; tx.debt = ""; tx.dueDate = ""; tx.settledDate = ""; }
     if (!isFinite(tx.amount) || tx.amount < 0) tx.amount = 0;
     return tx;
   }
@@ -673,15 +768,96 @@
       return data;
     } catch (e) { return null; }
   }
-  var state = load() || { transactions: [], currency: "USD", theme: "dark", budgets: {}, updateUrl: "" };
+  var state = load() || { transactions: [], currency: "USD", theme: "dark", budgets: {}, monthlyBudget: 0, lastCats: {}, updateUrl: "" };
   if (!state.budgets) state.budgets = {};
+  if (!state.lastCats || typeof state.lastCats !== "object") state.lastCats = {};
   if (!state.currency) state.currency = "USD";
   if (!state.theme) state.theme = "dark";
+  state.monthlyBudget = isFinite(Number(state.monthlyBudget)) ? Number(state.monthlyBudget) : 0;
   if (typeof state.updateUrl !== "string") state.updateUrl = "";
 
-  var ui = { page: "home", month: ym(new Date()), type: "expense", category: "Food", loanDir: "lent", editingId: null, undo: null, undoTimer: null, toastTimer: null, allTime: false, pendingImage: null, latestUpdate: null };
+  var DB_NAME = "ledgerly-db";
+  var PHOTO_STORE = "photos";
+  var photoDb = null;
+  var dbReady = false;
 
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { showToast("Storage is full. Export a backup."); } }
+  function openPhotoDB() {
+    return new Promise(function (resolve, reject) {
+      if (!window.indexedDB) { reject(new Error("IndexedDB unavailable")); return; }
+      var req = indexedDB.open(DB_NAME, 1);
+      req.onupgradeneeded = function () {
+        var db = req.result;
+        if (!db.objectStoreNames.contains(PHOTO_STORE)) db.createObjectStore(PHOTO_STORE);
+      };
+      req.onsuccess = function () { photoDb = req.result; dbReady = true; resolve(photoDb); };
+      req.onerror = function () { reject(req.error || new Error("Could not open photo storage")); };
+    });
+  }
+  function idbRequest(mode, fn) {
+    return new Promise(function (resolve, reject) {
+      if (!photoDb) { reject(new Error("Photo storage unavailable")); return; }
+      try {
+        var tx = photoDb.transaction(PHOTO_STORE, mode);
+        var req = fn(tx.objectStore(PHOTO_STORE));
+        req.onsuccess = function () { resolve(req.result); };
+        req.onerror = function () { reject(req.error || new Error("Photo storage error")); };
+      } catch (e) { reject(e); }
+    });
+  }
+  function photoPut(id, data) { return idbRequest("readwrite", function (s) { return s.put(data, id); }); }
+  function photoGet(id) { return idbRequest("readonly", function (s) { return s.get(id); }); }
+  function photoDel(id) { return idbRequest("readwrite", function (s) { return s.delete(id); }); }
+  function photoClear() { return idbRequest("readwrite", function (s) { return s.clear(); }); }
+  function photoAll() {
+    return new Promise(function (resolve, reject) {
+      if (!photoDb) { reject(new Error("Photo storage unavailable")); return; }
+      var out = {};
+      try {
+        var tx = photoDb.transaction(PHOTO_STORE, "readonly");
+        var req = tx.objectStore(PHOTO_STORE).openCursor();
+        req.onsuccess = function () {
+          var cur = req.result;
+          if (cur) { out[String(cur.key)] = cur.value; cur.continue(); }
+          else resolve(out);
+        };
+        req.onerror = function () { reject(req.error || new Error("Could not read photos")); };
+      } catch (e) { reject(e); }
+    });
+  }
+  async function migrateLegacyPhotos() {
+    if (!dbReady) return false;
+    var changed = false;
+    for (var i = 0; i < state.transactions.length; i++) {
+      var t = state.transactions[i];
+      if (t.image && t.image.indexOf("data:image/") === 0) {
+        var id = t.imageId || ("photo_" + t.id);
+        try { await photoPut(id, t.image); t.imageId = id; t.image = null; changed = true; } catch (e) {}
+      }
+    }
+    return changed;
+  }
+
+  var ui = { page: "home", month: ym(new Date()), type: "expense", category: "Food", loanDir: "lent", debtFilter: "owed", debtPerson: "", showDetails: false, editingId: null, undo: null, undoTimer: null, toastTimer: null, allTime: false, pendingImage: null, pendingImageId: null, originalImageId: null, latestUpdate: null };
+
+  function save() {
+    try {
+      var clean = {
+        transactions: state.transactions.map(function (t) {
+          var x = {};
+          for (var k in t) { if (Object.prototype.hasOwnProperty.call(t, k)) x[k] = t[k]; }
+          if (dbReady && x.imageId) x.image = null;
+          return x;
+        }),
+        currency: state.currency,
+        theme: state.theme,
+        budgets: state.budgets,
+        monthlyBudget: state.monthlyBudget,
+        lastCats: state.lastCats,
+        updateUrl: state.updateUrl
+      };
+      localStorage.setItem(KEY, JSON.stringify(clean));
+    } catch (e) { showToast("Storage is full. Export a backup."); }
+  }
   function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
   function pad(n) { return n < 10 ? "0" + n : "" + n; }
   function ym(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1); }
@@ -694,7 +870,7 @@
     catch (e) { return sym() + Number(n).toFixed(2); }
   }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]; }); }
-  function catEmoji(name, type) { var f = CATS[type].find(function (c) { return c[0] === name; }); return f ? f[1] : "✨"; }
+  function catEmoji(name, type) { var cats = CATS[type] || CATS.expense; var f = cats.find(function (c) { return c[0] === name; }); return f ? f[1] : "✨"; }
   function fmtDate(s) { var p = s.split("-"); var d = new Date(+p[0], +p[1]-1, +p[2]); var now = new Date(); return d.toLocaleDateString(undefined, { weekday:"short", month:"short", day:"numeric", year: d.getFullYear() === now.getFullYear() ? undefined : "numeric" }); }
   function relDay(s) {
     var t = today();
@@ -712,15 +888,24 @@
     return 0;
   }
   function netCash(list) { return list.reduce(function (a, t) { return a + cashImpact(t); }, 0); }
-  function loanOutstanding(list) {
-    var owed = 0, iowe = 0;
+  function loanStats(list) {
+    var owed = 0, iowe = 0, overdue = 0, open = 0, settled = 0, settledOwed = 0, settledIowe = 0;
+    var t0 = today();
     list.forEach(function (t) {
-      if (t.type !== "loan" || t.settled) return;
+      if (t.type !== "loan") return;
       var amt = Number(t.amount) || 0;
+      if (t.settled) {
+        settled++;
+        if (t.loanDir === "borrowed") settledIowe += amt; else settledOwed += amt;
+        return;
+      }
+      open++;
+      if (t.dueDate && t.dueDate < t0) overdue++;
       if (t.loanDir === "borrowed") iowe += amt; else owed += amt;
     });
-    return { owed: owed, iowe: iowe, net: owed - iowe };
+    return { owed: owed, iowe: iowe, net: owed - iowe, overdue: overdue, open: open, settled: settled, settledOwed: settledOwed, settledIowe: settledIowe };
   }
+  function loanOutstanding(list) { return loanStats(list); }
   function txsForMonth(key) { return state.transactions.filter(function (t) { return t.date.slice(0,7) === key; }); }
   function byDateDesc(list) { return list.slice().sort(function (a,b) { return b.date.localeCompare(a.date) || String(b.createdAt||"").localeCompare(String(a.createdAt||"")); }); }
   var $ = function (id) { return document.getElementById(id); };
@@ -745,12 +930,13 @@
 
   function setPage(page) {
     ui.page = page;
-    ["home","history","insights","settings"].forEach(function (p) {
+    ["home","history","debts","insights","settings"].forEach(function (p) {
       $("page-" + p).classList.toggle("hidden", p !== page);
       var nav = document.querySelector('.nav-item[data-page="' + p + '"]');
       if (nav) nav.classList.toggle("active", p === page);
     });
     if (page === "history") renderHistory();
+    if (page === "debts") renderDebts();
     if (page === "insights") renderInsights();
     if (page === "settings") renderSettings();
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -783,16 +969,33 @@
     $("heroIOwe").textContent = money(loans.iowe);
   }
 
+  function hasPhoto(t) { return !!(t && (t.imageId || t.image)); }
+  function hydratePhotos() {
+    var imgs = document.querySelectorAll("img[data-photo]");
+    Array.prototype.forEach.call(imgs, function (img) {
+      if (img.dataset.loaded) return;
+      var tx = state.transactions.find(function (t) { return t.id === img.dataset.photo; });
+      if (!tx) return;
+      if (tx.imageId) {
+        photoGet(tx.imageId).then(function (data) {
+          if (data) { img.src = data; img.dataset.loaded = "1"; }
+        }).catch(function () {});
+      } else if (tx.image) {
+        img.src = tx.image; img.dataset.loaded = "1";
+      }
+    });
+  }
   function txRow(t, showDelete) {
     var isLoan = t.type === "loan";
     var loanDir = t.loanDir === "borrowed" ? "borrowed" : "lent";
     var sign = t.type === "income" ? "+" : (isLoan ? (loanDir === "borrowed" ? "+" : "−") : "−");
-    var note = t.note ? esc(t.note) : (isLoan ? (esc((t.person || t.debt || "Loan")) ) : esc(t.category));
-    var loanTag = isLoan ? ((loanDir === "borrowed" ? "Borrowed from " : "Lent to ") + esc(t.person || t.debt || "someone") + (t.settled ? " · Settled" : " · Open")) : "";
-    var meta = esc(t.category) + " · " + esc(relDay(t.date)) + (loanTag ? " · 🤝 " + loanTag : "") + (t.image ? " · 📷" : "");
-    var thumb = t.image ? '<img class="tx-thumb" data-viewimg="' + esc(t.id) + '" src="' + esc(t.image) + '" alt="Receipt photo">' : '';
+    var note = t.note ? esc(t.note) : (isLoan ? esc(t.person || t.debt || "Loan") : esc(t.category));
+    var status = isLoan ? (t.settled ? "Settled" : (t.dueDate && t.dueDate < today() ? "Overdue" : "Open")) : "";
+    var loanTag = isLoan ? ((loanDir === "borrowed" ? "Borrowed from " : "Lent to ") + esc(t.person || t.debt || "someone") + " · " + status + (t.dueDate ? " · due " + esc(t.dueDate) : "")) : "";
+    var meta = esc(t.category) + " · " + esc(relDay(t.date)) + (loanTag ? " · 🤝 " + loanTag : "") + (hasPhoto(t) ? " · 📷" : "");
+    var thumb = hasPhoto(t) ? '<img class="tx-thumb" data-viewimg="' + esc(t.id) + '" data-photo="' + esc(t.id) + '" alt="Receipt photo">' : '';
     var amtClass = t.type === "income" ? "in" : (isLoan ? (loanDir === "borrowed" ? "in" : "loan") : "out");
-    return '<div class="tx ' + (t.image ? "has-thumb" : "") + '" data-id="' + esc(t.id) + '">' +
+    return '<div class="tx ' + (hasPhoto(t) ? "has-thumb" : "") + '" data-id="' + esc(t.id) + '">' +
       '<div class="tx-ico">' + catEmoji(t.category, t.type) + '</div>' +
       '<div class="tx-body"><div class="tx-title">' + note + '</div><div class="tx-meta">' + meta + '</div></div>' +
       thumb +
@@ -804,10 +1007,11 @@
   function renderHomeList() {
     var items = byDateDesc(state.transactions).slice(0, 6);
     if (!items.length) {
-      $("homeTxList").innerHTML = '<div class="empty"><div class="art">💸</div><h3>No transactions yet</h3><p>Tap the + button to add your first expense or income. It only takes a second.</p></div>';
+      $("homeTxList").innerHTML = '<div class="empty"><div class="art">💸</div><h3>No transactions yet</h3><p>Add your first expense or income. It only takes a second.</p><div class="btn-row" style="justify-content:center;margin-top:14px;"><button class="btn btn-primary" data-quickadd="expense">Add expense</button><button class="btn btn-secondary" data-quickadd="income">Add income</button></div></div>';
       return;
     }
     $("homeTxList").innerHTML = items.map(function (t) { return txRow(t, false); }).join("");
+    hydratePhotos();
   }
 
   function renderBreakdown(targetId, monthKey, limit) {
@@ -817,7 +1021,7 @@
     var rows = Object.keys(totals).map(function (k) { return { cat: k, amount: totals[k] }; }).sort(function (a,b) { return b.amount - a.amount; });
     var total = rows.reduce(function (a,r) { return a + r.amount; }, 0);
     var el = $(targetId);
-    if (!rows.length) { el.innerHTML = '<div class="empty" style="padding:18px 6px;"><div class="art">📊</div><h3>No spending yet</h3><p>Your category breakdown will appear here.</p></div>'; return; }
+    if (!rows.length) { el.innerHTML = '<div class="empty" style="padding:18px 6px;"><div class="art">📊</div><h3>No spending yet</h3><p>Your category breakdown will appear here.</p><button class="btn btn-secondary" data-open-budget style="margin-top:12px;">Set budgets</button></div>'; return; }
     var shown = limit ? rows.slice(0, limit) : rows;
     el.innerHTML = shown.map(function (r, i) {
       var pct = total ? (r.amount / total) * 100 : 0;
@@ -857,7 +1061,7 @@
       if (!ui.allTime && t.date.slice(0,7) !== ui.month) return false;
       if (type !== "all" && t.type !== type) return false;
       if (q) {
-        var hay = (t.note || "") + " " + (t.debt || "") + " " + t.category + " " + t.type;
+        var hay = (t.note || "") + " " + (t.person || "") + " " + (t.debt || "") + " " + t.category + " " + t.type + " " + (t.dueDate || "");
         if (hay.toLowerCase().indexOf(q) === -1) return false;
       }
       return true;
@@ -869,7 +1073,7 @@
     var items = currentHistoryList();
     $("historyCount").textContent = items.length + (items.length === 1 ? " entry" : " entries");
     if (!items.length) {
-      $("historyTxList").innerHTML = '<div class="empty"><div class="art">🔎</div><h3>No matching transactions</h3><p>Try a different month, filter, or search.</p></div>';
+      $("historyTxList").innerHTML = '<div class="empty"><div class="art">🔎</div><h3>No matching transactions</h3><p>Try a different month, filter, or search.</p><button class="btn btn-primary" data-quickadd="expense" style="margin-top:12px;">Add expense</button></div>';
       return;
     }
     var html = "", last = "";
@@ -878,6 +1082,84 @@
       html += txRow(t, true);
     });
     $("historyTxList").innerHTML = html;
+    hydratePhotos();
+  }
+
+  function debtRow(t) {
+    var isBorrowed = t.loanDir === "borrowed";
+    var sign = isBorrowed ? "+" : "−";
+    var name = esc(t.person || t.debt || "Someone");
+    var status = t.settled ? '<span class="badge">Settled</span>' : (t.dueDate && t.dueDate < today() ? '<span class="badge overdue">Overdue</span>' : '<span class="badge open">Open</span>');
+    var meta = (isBorrowed ? "Borrowed from " : "Lent to ") + name + " · " + esc(relDay(t.date)) + (t.dueDate ? " · due " + esc(t.dueDate) : "") + " · " + status;
+    var actions = t.settled
+      ? '<button data-unsettle="' + esc(t.id) + '">Reopen</button>'
+      : '<button class="repay" data-repay="' + esc(t.id) + '">Repay</button><button data-settle="' + esc(t.id) + '">Settle</button>';
+    return '<div class="tx" data-id="' + esc(t.id) + '">' +
+      '<div class="tx-ico">' + catEmoji(t.category, "loan") + '</div>' +
+      '<div class="tx-body"><div class="tx-title">' + (t.note ? esc(t.note) : name) + '</div><div class="tx-meta">' + meta + '</div></div>' +
+      (hasPhoto(t) ? '<img class="tx-thumb" data-viewimg="' + esc(t.id) + '" data-photo="' + esc(t.id) + '" alt="Receipt photo">' : '') +
+      '<div class="tx-right"><div class="tx-amt ' + (isBorrowed ? "in" : "loan") + '">' + sign + money(Number(t.amount)) + '</div></div>' +
+      '<div class="debt-row-actions">' + actions + '</div>' +
+      '<button class="tx-del" data-del="' + esc(t.id) + '" aria-label="Delete">✕</button>' +
+    '</div>';
+  }
+  function renderDebts() {
+    if (!$("debtSummary")) return;
+    var stats = loanStats(state.transactions);
+    $("debtSummary").innerHTML =
+      '<div class="insight-card"><div class="k">Owed to me</div><div class="v" style="color:var(--blue)">' + money(stats.owed) + '</div><div class="n">' + stats.open + ' open loans</div></div>' +
+      '<div class="insight-card"><div class="k">I owe</div><div class="v" style="color:#f2c94c">' + money(stats.iowe) + '</div><div class="n">' + stats.open + ' open loans</div></div>' +
+      '<div class="insight-card"><div class="k">Net position</div><div class="v" style="color:' + (stats.net >= 0 ? 'var(--income)' : 'var(--expense)') + '">' + money(stats.net) + '</div><div class="n">Owed to me minus I owe</div></div>' +
+      '<div class="insight-card"><div class="k">Overdue</div><div class="v" style="color:' + (stats.overdue ? 'var(--expense)' : 'var(--muted)') + '">' + stats.overdue + '</div><div class="n">' + stats.settled + ' settled</div></div>';
+
+    Array.prototype.forEach.call($("debtTabs").querySelectorAll("[data-debtfilter]"), function (b) {
+      b.classList.toggle("active", b.dataset.debtfilter === ui.debtFilter);
+    });
+    var allLoans = state.transactions.filter(function (t) { return t.type === "loan"; });
+    var openLoans = allLoans.filter(function (t) { return !t.settled; });
+    var groups = {};
+    openLoans.forEach(function (t) {
+      var name = t.person || t.debt || "Someone";
+      if (!groups[name]) groups[name] = { name: name, lent: 0, borrowed: 0, count: 0, overdue: 0 };
+      groups[name].count++;
+      if (t.dueDate && t.dueDate < today()) groups[name].overdue++;
+      if (t.loanDir === "borrowed") groups[name].borrowed += Number(t.amount) || 0;
+      else groups[name].lent += Number(t.amount) || 0;
+    });
+    var names = Object.keys(groups).sort();
+    if (ui.debtPerson && names.indexOf(ui.debtPerson) === -1) ui.debtPerson = "";
+    $("debtPersonHint").innerHTML = ui.debtPerson
+      ? 'Filtering: <strong>' + esc(ui.debtPerson) + '</strong> <button class="link-btn" data-clearperson="1">Clear</button>'
+      : 'Tap a person to filter';
+    if (!names.length) {
+      $("debtPeople").innerHTML = '<div class="empty" style="padding:18px 6px;"><div class="art">🤝</div><h3>No open loans</h3><p>Add a loan to track who owes what.</p><button class="btn btn-primary" data-quickadd="loan" style="margin-top:12px;">Add loan</button></div>';
+    } else {
+      $("debtPeople").innerHTML = names.map(function (name) {
+        var g = groups[name];
+        var net = g.lent - g.borrowed;
+        return '<div class="person-row" data-person="' + esc(name) + '">' +
+          '<div class="person-avatar">' + esc(name.slice(0, 1).toUpperCase()) + '</div>' +
+          '<div class="person-body"><div class="person-name">' + esc(name) + '</div><div class="person-meta">' + g.count + ' open · ' + (g.overdue ? g.overdue + ' overdue · ' : '') + 'lent ' + money(g.lent) + ' / owe ' + money(g.borrowed) + '</div></div>' +
+          '<div class="person-amount" style="color:' + (net >= 0 ? 'var(--blue)' : '#f2c94c') + '">' + money(net) + '</div>' +
+        '</div>';
+      }).join("");
+    }
+
+    var list = allLoans.filter(function (t) {
+      if (ui.debtPerson && (t.person || t.debt || "Someone") !== ui.debtPerson) return false;
+      if (ui.debtFilter === "owed") return t.loanDir !== "borrowed" && !t.settled;
+      if (ui.debtFilter === "owe") return t.loanDir === "borrowed" && !t.settled;
+      if (ui.debtFilter === "settled") return !!t.settled;
+      return true;
+    });
+    list = byDateDesc(list);
+    $("debtCount").textContent = list.length + (list.length === 1 ? " loan" : " loans");
+    if (!list.length) {
+      $("debtTxList").innerHTML = '<div class="empty" style="padding:20px 6px;"><div class="art">📭</div><h3>Nothing here</h3><p>Try another tab or add a new loan.</p></div>';
+      return;
+    }
+    $("debtTxList").innerHTML = list.map(debtRow).join("");
+    hydratePhotos();
   }
 
   function renderInsights() {
@@ -885,44 +1167,48 @@
     var income = sum(monthTx, "income");
     var expense = sum(monthTx, "expense");
     var saved = income - expense;
-    var loans = loanOutstanding(state.transactions);
+    var stats = loanStats(state.transactions);
     var days = new Date().getDate();
     var parts = ui.month.split("-");
     var now = new Date();
     if (+parts[0] !== now.getFullYear() || +parts[1] !== now.getMonth() + 1) {
       days = new Date(+parts[0], +parts[1], 0).getDate();
     }
+    var lastMonth = shiftMonth(ui.month, -1);
+    var lastExpense = sum(txsForMonth(lastMonth), "expense");
+    var trend = lastExpense > 0 ? Math.round(((expense - lastExpense) / lastExpense) * 100) : 0;
+    var trendText = lastExpense > 0 ? (trend >= 0 ? "+" : "") + trend + "% vs last month" : "No last-month data";
+    var dailyAvg = days > 0 ? expense / days : 0;
+    var budget = Number(state.monthlyBudget || 0);
+    var remaining = budget - expense;
+
     $("insightsMonthBtn").textContent = shortMonth(ui.month);
     $("insIncome").textContent = money(income);
     $("insExpense").textContent = money(expense);
     $("insSaved").textContent = money(saved);
     $("insSaved").style.color = saved >= 0 ? "var(--income)" : "var(--expense)";
-    $("insOwed").textContent = money(loans.owed);
-    $("insIOwe").textContent = money(loans.iowe);
-    $("insLoanNet").textContent = money(loans.net);
-    $("insLoanNet").style.color = loans.net >= 0 ? "var(--loan)" : "#f2c94c";
+    $("insOwed").textContent = money(stats.owed);
+    $("insIOwe").textContent = money(stats.iowe);
+    $("insLoanNet").textContent = money(stats.net);
+    $("insLoanNet").style.color = stats.net >= 0 ? "var(--blue)" : "#f2c94c";
     $("insIncomeNote").textContent = monthLabel(ui.month);
     $("insExpenseNote").textContent = monthLabel(ui.month);
     $("insSavedNote").textContent = income > 0 ? Math.round((saved / income) * 100) + "% savings rate" : "Income minus expenses";
     $("insOwedNote").textContent = "Open loans (all-time)";
     $("insIOweNote").textContent = "Open loans (all-time)";
-    $("insLoanNetNote").textContent = "Owed to me minus I owe";
+    $("insLoanNetNote").textContent = stats.overdue + " overdue · " + stats.settled + " settled";
     renderBreakdown("insightsBreakdown", ui.month, 0);
 
-    var allIncome = sum(state.transactions, "income");
-    var allExpense = sum(state.transactions, "expense");
-    var allLoan = sum(state.transactions, "loan");
-    var count = monthTx.length;
     var biggest = monthTx.filter(function (t) { return t.type === "expense"; }).sort(function (a,b) { return Number(b.amount) - Number(a.amount); })[0];
     $("monthSummary").innerHTML =
-      '<div class="summary-item"><span class="lbl">Transactions this month</span><span class="val">' + count + '</span></div>' +
+      '<div class="summary-item"><span class="lbl">Spending trend</span><span class="val" style="color:' + (trend > 0 ? 'var(--expense)' : 'var(--income)') + '">' + esc(trendText) + '</span></div>' +
+      '<div class="summary-item"><span class="lbl">Daily average spend</span><span class="val">' + esc(money(dailyAvg)) + '</span></div>' +
+      '<div class="summary-item"><span class="lbl">Budget remaining</span><span class="val" style="color:' + (remaining >= 0 ? 'var(--income)' : 'var(--expense)') + '">' + (budget ? esc(money(remaining)) : "Not set") + '</span></div>' +
+      '<div class="summary-item"><span class="lbl">Transactions this month</span><span class="val">' + monthTx.length + '</span></div>' +
       '<div class="summary-item"><span class="lbl">Biggest expense</span><span class="val">' + (biggest ? esc(money(Number(biggest.amount))) + ' · ' + esc(biggest.category) : "—") + '</span></div>' +
-      '<div class="summary-item"><span class="lbl">All-time balance</span><span class="val" style="color:' + ((allIncome-allExpense) >= 0 ? 'var(--income)' : 'var(--expense)') + '">' + esc(money(allIncome-allExpense)) + '</span></div>' +
-      '<div class="summary-item"><span class="lbl">All-time income</span><span class="val">' + esc(money(allIncome)) + '</span></div>' +
-      '<div class="summary-item"><span class="lbl">All-time expenses</span><span class="val">' + esc(money(allExpense)) + '</span></div>' +
-      '<div class="summary-item"><span class="lbl">All-time loans</span><span class="val" style="color:var(--blue)">' + esc(money(allLoan)) + '</span></div>';
+      '<div class="summary-item"><span class="lbl">All-time net cash</span><span class="val" style="color:' + (netCash(state.transactions) >= 0 ? 'var(--income)' : 'var(--expense)') + '">' + esc(money(netCash(state.transactions))) + '</span></div>' +
+      '<div class="summary-item"><span class="lbl">Open loan position</span><span class="val" style="color:var(--blue)">' + esc(money(stats.net)) + '</span></div>';
   }
-
   function normalizeVersion(v) {
     return String(v || "").trim().replace(/^v/i, "").split(".").map(function (p) { var n = parseInt(p, 10); return isFinite(n) ? n : 0; });
   }
@@ -994,36 +1280,63 @@
   function renderSettings() {
     $("currencySelect").value = state.currency;
     var count = state.transactions.length;
-    $("storageNote").textContent = count + " transaction" + (count === 1 ? "" : "s") + " stored locally on this device.";
+    var photoNote = dbReady ? " Photos are stored separately so backups stay small." : " Photos are stored with your data on this device.";
+    $("storageNote").textContent = count + " transaction" + (count === 1 ? "" : "s") + " stored locally on this device." + photoNote;
     var vn = $("versionNote");
     if (vn) vn.textContent = "App version: " + APP_VERSION + " · Currency: " + state.currency + ".";
     var u = $("updateUrlInput");
     if (u && !u.value) u.value = state.updateUrl || getDefaultUpdateUrl();
   }
 
+  function renderBudgetStrip() {
+    var el = $("budgetStrip");
+    if (!el) return;
+    var budget = Number(state.monthlyBudget || 0);
+    var spent = sum(txsForMonth(ui.month), "expense");
+    if (!budget) {
+      el.innerHTML = '<div class="top"><div><div class="cap">Monthly budget</div><div class="big">Not set yet</div></div><button class="btn btn-secondary" data-open-budget="1">Set budget</button></div>';
+      return;
+    }
+    var pct = Math.min(100, (spent / budget) * 100);
+    var left = budget - spent;
+    var color = left < 0 ? "var(--expense)" : (pct > 80 ? "var(--warn)" : "var(--accent)");
+    el.innerHTML = '<div class="top"><div><div class="cap">Monthly budget · ' + esc(shortMonth(ui.month)) + '</div><div class="big">' + money(spent) + '</div></div>' +
+      '<button class="btn btn-secondary" data-open-budget="1">Edit</button></div>' +
+      '<div class="track"><div class="fill" style="width:' + pct.toFixed(1) + '%;background:' + color + '"></div></div>' +
+      '<div class="cap">' + (left >= 0 ? money(left) + ' left' : money(Math.abs(left)) + ' over budget') + ' · ' + money(budget) + ' limit</div>';
+  }
+
   function renderAll() {
     applyTheme();
     renderHero();
+    renderBudgetStrip();
     renderHomeList();
     renderBreakdown("homeBreakdown", ui.month, 4);
     if (ui.page === "history") renderHistory();
+    if (ui.page === "debts") renderDebts();
     if (ui.page === "insights") renderInsights();
     if (ui.page === "settings") renderSettings();
+    hydratePhotos();
   }
 
   /* Sheet */
   function openSheet(type, tx) {
     ui.editingId = tx ? tx.id : null;
     ui.type = type || (tx ? tx.type : "expense");
-    ui.category = tx ? tx.category : (CATS[ui.type] ? CATS[ui.type][0][0] : "Other");
+    ui.category = tx ? tx.category : ((state.lastCats && state.lastCats[ui.type]) || (CATS[ui.type] ? CATS[ui.type][0][0] : "Other"));
     ui.loanDir = tx && tx.loanDir ? tx.loanDir : (tx && tx.category === "Borrowed" ? "borrowed" : "lent");
     ui.pendingImage = tx && tx.image ? tx.image : null;
+    ui.pendingImageId = tx && tx.imageId ? tx.imageId : null;
+    ui.originalImageId = ui.pendingImageId;
+    ui.showDetails = tx ? true : (ui.type === "loan");
     $("sheetTitle").textContent = tx ? (ui.type === "loan" ? "Edit loan" : "Edit transaction") : (ui.type === "loan" ? "Add loan" : "Add transaction");
     $("cancelEditBtn").classList.toggle("hidden", !tx);
+    $("deleteEditBtn").classList.toggle("hidden", !tx);
     $("amountInput").value = tx ? String(tx.amount) : "";
     $("dateInput").value = tx ? tx.date : today();
     $("noteInput").value = tx ? (tx.note || "") : "";
     $("personInput").value = tx ? (tx.person || tx.debt || "") : "";
+    $("dueDateInput").value = tx ? (tx.dueDate || "") : "";
     $("loanSettled").checked = !!(tx && tx.settled);
     syncLoanDir();
     syncSheetType();
@@ -1034,11 +1347,19 @@
     setTimeout(function () { $("amountInput").focus(); }, 120);
   }
   function closeSheet() {
+    if (ui.pendingImageId && ui.pendingImageId !== ui.originalImageId) photoDel(ui.pendingImageId).catch(function () {});
     $("sheetOverlay").classList.remove("show");
     $("sheetOverlay").setAttribute("aria-hidden", "true");
     ui.editingId = null;
     ui.pendingImage = null;
+    ui.pendingImageId = null;
+    ui.originalImageId = null;
     renderImagePicker();
+  }
+  function syncDetails() {
+    $("detailFields").classList.toggle("hidden", !ui.showDetails);
+    $("detailsToggle").classList.toggle("open", !!ui.showDetails);
+    $("detailsToggle").innerHTML = (ui.showDetails ? "Hide details" : "More details") + " <span>▾</span>";
   }
   function syncLoanDir() {
     Array.prototype.forEach.call($("loanDirSeg").querySelectorAll("button"), function (b) {
@@ -1051,16 +1372,19 @@
     });
     $("amountCurrency").textContent = sym();
     var isLoan = ui.type === "loan";
+    if (isLoan) ui.showDetails = true;
     $("loanFields").classList.toggle("hidden", !isLoan);
     $("loanDirWrap").classList.toggle("hidden", !isLoan);
+    $("loanDueWrap").classList.toggle("hidden", !isLoan);
     $("loanSettledWrap").classList.toggle("hidden", !isLoan);
+    syncDetails();
     var save = $("saveBtn");
     var label = ui.type === "income" ? "Save income" : (ui.type === "loan" ? "Save loan" : "Save expense");
     save.textContent = ui.editingId ? "Save changes" : label;
     save.className = "save-btn " + (ui.type === "income" ? "income-mode" : (ui.type === "loan" ? "loan-mode" : "expense-mode"));
   }
   function renderCatGrid() {
-    var cats = CATS[ui.type];
+    var cats = CATS[ui.type] || CATS.expense;
     if (!cats.some(function (c) { return c[0] === ui.category; })) ui.category = cats[0][0];
     $("catGrid").innerHTML = cats.map(function (c) {
       return '<button type="button" class="cat-btn ' + (c[0] === ui.category ? "active" : "") + '" data-cat="' + esc(c[0]) + '">' +
@@ -1077,11 +1401,21 @@
       btn.innerHTML = '<img src="' + esc(ui.pendingImage) + '" alt="Selected photo">';
       remove.classList.remove("hidden");
       help.textContent = "Photo attached. Tap it to replace.";
+    } else if (ui.pendingImageId) {
+      btn.classList.add("has-img");
+      btn.innerHTML = '<span class="cam">📷</span><span>Loading…</span>';
+      remove.classList.remove("hidden");
+      help.textContent = "Photo attached. Stored safely on this device.";
+      photoGet(ui.pendingImageId).then(function (data) {
+        if (ui.pendingImageId && data) {
+          btn.innerHTML = '<img src="' + esc(data) + '" alt="Selected photo">';
+        }
+      }).catch(function () {});
     } else {
       btn.classList.remove("has-img");
       btn.innerHTML = '<span class="cam" id="imgPickIcon">📷</span><span id="imgPickText">Add photo</span>';
       remove.classList.add("hidden");
-      help.textContent = "Attach a receipt or photo. Saved on this device.";
+      help.textContent = "Attach a receipt or photo. Stored safely on this device.";
     }
   }
 
@@ -1111,6 +1445,7 @@
           if (data.length > 900000) data = canvas.toDataURL("image/jpeg", 0.68);
           if (data.length > 1400000) { showToast("Image is too large. Try a smaller one."); return; }
           ui.pendingImage = data;
+          ui.pendingImageId = null;
           renderImagePicker();
         } catch (err) { showToast("Could not process that image."); }
       };
@@ -1119,10 +1454,20 @@
     reader.readAsDataURL(file);
   }
 
-  function openImageViewer(src) {
+  function showImageViewer(src) {
     $("viewerImg").src = src;
     $("imgViewer").classList.add("show");
     $("imgViewer").setAttribute("aria-hidden", "false");
+  }
+  function openImageViewer(id) {
+    var tx = state.transactions.find(function (t) { return t.id === id; });
+    if (!tx) return;
+    if (tx.imageId) {
+      photoGet(tx.imageId).then(function (data) {
+        if (data) showImageViewer(data);
+        else showToast("Photo is no longer available.");
+      }).catch(function () { showToast("Photo is no longer available."); });
+    } else if (tx.image) showImageViewer(tx.image);
   }
   function closeImageViewer() {
     $("imgViewer").classList.remove("show");
@@ -1131,63 +1476,138 @@
   }
 
   /* Actions */
-  function addOrUpdate(e) {
+  async function addOrUpdate(e) {
     e.preventDefault();
     var amount = parseFloat($("amountInput").value);
     if (!isFinite(amount) || amount <= 0) { showToast("Enter an amount greater than 0."); $("amountInput").focus(); return; }
     var date = $("dateInput").value || today();
     var note = $("noteInput").value.trim();
     var person = $("personInput").value.trim();
+    var dueDate = ui.type === "loan" ? $("dueDateInput").value : "";
     var debt = ui.type === "loan" ? person : "";
     var loanDir = ui.type === "loan" ? ui.loanDir : null;
     var settled = ui.type === "loan" ? !!$("loanSettled").checked : false;
-    if (ui.type === "loan" && !person) { showToast("Enter the person name for this loan."); $("personInput").focus(); return; }
-    if (ui.editingId) {
-      var tx = state.transactions.find(function (t) { return t.id === ui.editingId; });
-      if (tx) { tx.type = ui.type; tx.amount = amount; tx.category = ui.category; tx.date = date; tx.note = note; tx.debt = debt; tx.person = person; tx.loanDir = loanDir; tx.settled = settled; tx.image = ui.pendingImage || null; }
-      save(); closeSheet(); renderAll(); showToast("Transaction updated.");
-      return;
+    if (ui.type === "loan" && !person) { showToast("Enter the person name for this loan."); ui.showDetails = true; syncDetails(); $("personInput").focus(); return; }
+
+    var recordId = ui.editingId || uid();
+    var imageId = ui.pendingImageId || null;
+    var imageData = ui.pendingImage || null;
+    if (ui.pendingImage && dbReady) {
+      imageId = ui.pendingImageId || ("photo_" + recordId);
+      try { await photoPut(imageId, ui.pendingImage); imageData = null; }
+      catch (err) { imageId = null; imageData = ui.pendingImage; }
     }
-    state.transactions.push({ id: uid(), type: ui.type, amount: amount, category: ui.category, date: date, note: note, debt: debt, person: person, loanDir: loanDir, settled: settled, image: ui.pendingImage || null, createdAt: Date.now() });
+
+    var existing = ui.editingId ? state.transactions.find(function (t) { return t.id === ui.editingId; }) : null;
+    var settledDate = settled ? (existing && existing.settledDate ? existing.settledDate : today()) : "";
+    if (existing) {
+      existing.type = ui.type; existing.amount = amount; existing.category = ui.category; existing.date = date;
+      existing.note = note; existing.debt = debt; existing.person = person; existing.loanDir = loanDir;
+      existing.dueDate = dueDate; existing.settled = settled; existing.settledDate = settledDate;
+      existing.imageId = imageId; existing.image = imageData;
+    } else {
+      state.transactions.push({ id: recordId, type: ui.type, amount: amount, category: ui.category, date: date, note: note, debt: debt, person: person, loanDir: loanDir, dueDate: dueDate, settled: settled, settledDate: settledDate, imageId: imageId, image: imageData, createdAt: Date.now() });
+    }
+    if (ui.originalImageId && ui.originalImageId !== imageId) photoDel(ui.originalImageId).catch(function () {});
+    state.lastCats[ui.type] = ui.category;
     ui.month = date.slice(0,7);
-    save(); closeSheet(); renderAll(); showToast(ui.type === "income" ? "Income added." : (ui.type === "loan" ? "Loan saved." : "Expense added."));
+    save(); closeSheet(); renderAll();
+    showToast(existing ? "Transaction updated." : (ui.type === "income" ? "Income added." : (ui.type === "loan" ? "Loan saved." : "Expense added.")));
   }
 
-  function deleteTx(id) {
+  async function deleteTx(id) {
     var idx = state.transactions.findIndex(function (t) { return t.id === id; });
     if (idx < 0) return;
     var tx = state.transactions.splice(idx, 1)[0];
-    ui.undo = { tx: tx, idx: idx };
+    var photo = null;
+    if (tx.imageId) { try { photo = await photoGet(tx.imageId); } catch (e) {} }
     save(); renderAll();
-    showToast("Transaction deleted.", "Undo", function () {
+    showToast("Transaction deleted.", "Undo", async function () {
       if (!ui.undo) return;
+      if (ui.undo.tx.imageId && ui.undo.photo) { try { await photoPut(ui.undo.tx.imageId, ui.undo.photo); } catch (e) {} }
       state.transactions.splice(Math.min(ui.undo.idx, state.transactions.length), 0, ui.undo.tx);
       ui.undo = null;
       save(); renderAll();
     });
+    ui.undo = { tx: tx, idx: idx, photo: photo };
   }
 
-  function setBudget(cat) {
-    var current = Number(state.budgets[cat] || 0);
-    var val = prompt("Monthly budget for " + cat + " (" + state.currency + "). Enter 0 to remove.", current || "");
-    if (val === null) return;
-    var n = parseFloat(val);
-    if (!isFinite(n) || n < 0) { showToast("Enter a valid number."); return; }
-    if (n === 0) delete state.budgets[cat]; else state.budgets[cat] = n;
-    save(); renderAll(); showToast("Budget updated.");
+  function settleLoan(id, makeRepayment) {
+    var tx = state.transactions.find(function (t) { return t.id === id && t.type === "loan"; });
+    if (!tx) return;
+    if (!makeRepayment) {
+      tx.settled = !tx.settled;
+      tx.settledDate = tx.settled ? today() : "";
+      save(); renderAll();
+      showToast(tx.settled ? "Loan marked settled." : "Loan reopened.");
+      return;
+    }
+    if (tx.settled) { showToast("This loan is already settled."); return; }
+    var borrowed = tx.loanDir === "borrowed";
+    var who = tx.person || tx.debt || "someone";
+    state.transactions.push({
+      id: uid(),
+      type: borrowed ? "expense" : "income",
+      amount: Number(tx.amount) || 0,
+      category: borrowed ? "Bills" : "Refund",
+      date: today(),
+      note: (borrowed ? "Repayment to " : "Repayment from ") + who,
+      debt: "", person: "", loanDir: null, dueDate: "", settled: false, settledDate: "",
+      imageId: null, image: null, createdAt: Date.now()
+    });
+    tx.settled = true; tx.settledDate = today();
+    ui.month = today().slice(0,7);
+    save(); renderAll(); showToast("Repayment recorded and loan settled.");
+  }
+
+  function openBudgetSheet(focusCat) {
+    $("monthlyBudgetInput").value = state.monthlyBudget ? String(state.monthlyBudget) : "";
+    $("budgetCatList").innerHTML = CATS.expense.map(function (c, i) {
+      var val = Number(state.budgets[c[0]] || 0);
+      return '<div class="budget-cat-row"><div class="name">' + c[1] + ' ' + esc(c[0]) + '</div>' +
+        '<input class="field-input" type="number" min="0" step="0.01" inputmode="decimal" data-budget-cat="' + esc(c[0]) + '" value="' + (val || "") + '" placeholder="0"></div>';
+    }).join("");
+    $("budgetOverlay").classList.add("show");
+    $("budgetOverlay").setAttribute("aria-hidden", "false");
+    if (focusCat) {
+      setTimeout(function () {
+        var el = document.querySelector('[data-budget-cat="' + focusCat + '"]');
+        if (el) { el.focus(); if (el.scrollIntoView) el.scrollIntoView({ block: "center" }); }
+      }, 120);
+    }
+  }
+  function closeBudgetSheet() {
+    $("budgetOverlay").classList.remove("show");
+    $("budgetOverlay").setAttribute("aria-hidden", "true");
+  }
+  function saveBudgets() {
+    var m = parseFloat($("monthlyBudgetInput").value);
+    state.monthlyBudget = isFinite(m) && m > 0 ? m : 0;
+    var next = {};
+    Array.prototype.forEach.call($("budgetCatList").querySelectorAll("[data-budget-cat]"), function (input) {
+      var n = parseFloat(input.value);
+      if (isFinite(n) && n > 0) next[input.dataset.budgetCat] = n;
+    });
+    state.budgets = next;
+    save(); closeBudgetSheet(); renderAll(); showToast("Budgets saved.");
   }
 
   function exportCsv() {
-    var lines = ["Type,Date,Category,Amount,Note,Debt/Loan"];
+    var lines = ["Type,Date,Category,Amount,Note,Person,Direction,DueDate,Status"];
     byDateDesc(state.transactions).slice().reverse().forEach(function (t) {
-      lines.push([t.type, t.date, '"' + t.category.replace(/"/g,'""') + '"', Number(t.amount).toFixed(2), '"' + String(t.note||"").replace(/"/g,'""') + '"', '"' + String(t.debt||"").replace(/"/g,'""') + '"'].join(","));
+      var cells = [t.type, t.date, t.category, Number(t.amount).toFixed(2), t.note || "", t.person || t.debt || "", t.loanDir || "", t.dueDate || "", t.settled ? "Settled" : "Open"];
+      lines.push(cells.map(function (v) { return '"' + String(v).replace(/"/g,'""') + '"'; }).join(","));
     });
     download(new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" }), "ledgerly-transactions.csv");
     showToast("CSV exported.");
   }
-  function backupJson() {
-    download(new Blob([JSON.stringify(state, null, 2)], { type: "application/json" }), "ledgerly-backup.json");
-    showToast("Backup downloaded.");
+  async function backupJson() {
+    var photos = {};
+    if (dbReady) { try { photos = await photoAll(); } catch (e) {} }
+    var payload = JSON.parse(JSON.stringify(state));
+    payload.photos = photos;
+    download(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }), "ledgerly-backup.json");
+    showToast("Backup downloaded with photos.");
   }
   function download(blob, name) {
     var url = URL.createObjectURL(blob);
@@ -1197,27 +1617,53 @@
   }
   function importJson(file) {
     var reader = new FileReader();
-    reader.onload = function () {
+    reader.onload = async function () {
       try {
         var data = JSON.parse(String(reader.result || ""));
         if (!data || !Array.isArray(data.transactions)) throw new Error("Invalid backup");
         var clean = data.transactions.filter(function (t) { return t && t.id && t.type && t.category && t.date && isFinite(Number(t.amount)); }).map(function (t) {
-          return { id: String(t.id), type: t.type === "income" ? "income" : (t.type === "loan" ? "loan" : "expense"), amount: Number(t.amount), category: String(t.category), date: String(t.date), note: String(t.note || ""), debt: String(t.debt || ""), image: (typeof t.image === "string" && t.image.indexOf("data:image/") === 0) ? t.image : null, createdAt: Number(t.createdAt || Date.now()) };
+          return {
+            id: String(t.id), type: t.type === "income" ? "income" : (t.type === "loan" ? "loan" : "expense"),
+            amount: Number(t.amount), category: String(t.category), date: String(t.date), note: String(t.note || ""),
+            debt: String(t.debt || ""), person: String(t.person || t.debt || ""),
+            loanDir: t.loanDir === "borrowed" ? "borrowed" : (t.loanDir === "lent" ? "lent" : null),
+            dueDate: String(t.dueDate || ""), settled: !!t.settled, settledDate: String(t.settledDate || ""),
+            imageId: (typeof t.imageId === "string" && t.imageId) ? t.imageId : null,
+            image: (typeof t.image === "string" && t.image.indexOf("data:image/") === 0) ? t.image : null,
+            createdAt: Number(t.createdAt || Date.now())
+          };
         });
         state.transactions = clean;
         state.currency = data.currency || state.currency;
         state.theme = data.theme || state.theme;
         state.budgets = (data.budgets && typeof data.budgets === "object") ? data.budgets : {};
+        state.monthlyBudget = isFinite(Number(data.monthlyBudget)) ? Number(data.monthlyBudget) : 0;
+        state.lastCats = (data.lastCats && typeof data.lastCats === "object") ? data.lastCats : {};
+        if (dbReady) {
+          try {
+            await photoClear();
+            var photos = (data.photos && typeof data.photos === "object") ? data.photos : {};
+            for (var pid in photos) { if (Object.prototype.hasOwnProperty.call(photos, pid)) await photoPut(pid, photos[pid]); }
+            for (var i = 0; i < state.transactions.length; i++) {
+              var tx = state.transactions[i];
+              if (tx.image && tx.image.indexOf("data:image/") === 0) {
+                var id = tx.imageId || ("photo_" + tx.id);
+                await photoPut(id, tx.image); tx.imageId = id; tx.image = null;
+              }
+            }
+          } catch (e) {}
+        }
         save(); renderAll(); showToast("Backup imported.");
       } catch (err) { showToast("Could not import that file."); }
     };
     reader.readAsText(file);
   }
-  function clearAll() {
-    if (!confirm("Clear all transactions and budgets from this device? This cannot be undone.")) return;
-    state.transactions = []; state.budgets = {}; save(); renderAll(); showToast("All data cleared.");
+  async function clearAll() {
+    if (!confirm("Clear all transactions, budgets, and photos from this device? This cannot be undone.")) return;
+    if (dbReady) { try { await photoClear(); } catch (e) {} }
+    state.transactions = []; state.budgets = {}; state.monthlyBudget = 0; state.lastCats = {};
+    save(); renderAll(); showToast("All data cleared.");
   }
-
   /* Events */
   document.querySelectorAll(".nav-item[data-page]").forEach(function (btn) {
     btn.addEventListener("click", function () { setPage(btn.dataset.page); });
@@ -1226,17 +1672,27 @@
   $("qaAddExpense").addEventListener("click", function () { openSheet("expense"); });
   $("qaAddIncome").addEventListener("click", function () { openSheet("income"); });
   $("qaAddLoan").addEventListener("click", function () { openSheet("loan"); });
-  $("qaInsights").addEventListener("click", function () { setPage("insights"); });
+  $("qaDebts").addEventListener("click", function () { setPage("debts"); });
+  $("addDebtBtn").addEventListener("click", function () { openSheet("loan"); });
   $("seeAllBtn").addEventListener("click", function () { setPage("history"); });
   $("goInsightsBtn").addEventListener("click", function () { setPage("insights"); });
   $("heroMonthBtn").addEventListener("click", function () { ui.month = ym(new Date()); renderAll(); showToast("Showing current month."); });
   $("prevMonthBtn").addEventListener("click", function () { ui.month = shiftMonth(ui.month, -1); renderAll(); });
   $("nextMonthBtn").addEventListener("click", function () { ui.month = shiftMonth(ui.month, 1); renderAll(); });
   $("insightsMonthBtn").addEventListener("click", function () { ui.month = ym(new Date()); renderAll(); showToast("Showing current month."); });
+  $("insPrevBtn").addEventListener("click", function () { ui.month = shiftMonth(ui.month, -1); renderAll(); });
+  $("insNextBtn").addEventListener("click", function () { ui.month = shiftMonth(ui.month, 1); renderAll(); });
 
   $("closeSheet").addEventListener("click", closeSheet);
   $("sheetOverlay").addEventListener("click", function (e) { if (e.target === $("sheetOverlay")) closeSheet(); });
   $("cancelEditBtn").addEventListener("click", closeSheet);
+  $("deleteEditBtn").addEventListener("click", function () {
+    if (!ui.editingId) return;
+    var id = ui.editingId;
+    if (!confirm("Delete this transaction?")) return;
+    closeSheet(); deleteTx(id);
+  });
+  $("detailsToggle").addEventListener("click", function () { ui.showDetails = !ui.showDetails; syncDetails(); });
   $("typeSeg").addEventListener("click", function (e) {
     var btn = e.target.closest("button[data-type]");
     if (!btn) return;
@@ -1262,14 +1718,14 @@
     $("amountInput").value = String(cur + Number(btn.dataset.amt));
     $("amountInput").focus();
   });
-  $("txForm").addEventListener("submit", addOrUpdate);
+  $("txForm").addEventListener("submit", function (e) { addOrUpdate(e); });
 
   $("imgPickBtn").addEventListener("click", function () { $("imgInputGallery").click(); });
   $("imgCameraBtn").addEventListener("click", function () { $("imgInputCamera").click(); });
   $("imgGalleryBtn").addEventListener("click", function () { $("imgInputGallery").click(); });
   $("imgInputGallery").addEventListener("change", function () { if (this.files && this.files[0]) readImageFile(this.files[0]); this.value = ""; });
   $("imgInputCamera").addEventListener("change", function () { if (this.files && this.files[0]) readImageFile(this.files[0]); this.value = ""; });
-  $("imgRemoveBtn").addEventListener("click", function () { ui.pendingImage = null; renderImagePicker(); });
+  $("imgRemoveBtn").addEventListener("click", function () { ui.pendingImage = null; ui.pendingImageId = null; renderImagePicker(); });
   $("viewerClose").addEventListener("click", closeImageViewer);
   $("imgViewer").addEventListener("click", function (e) { if (e.target === $("imgViewer")) closeImageViewer(); });
 
@@ -1277,11 +1733,7 @@
     var del = e.target.closest("[data-del]");
     if (del) { deleteTx(del.dataset.del); return; }
     var imgBtn = e.target.closest("[data-viewimg]");
-    if (imgBtn) {
-      var txImg = state.transactions.find(function (t) { return t.id === imgBtn.dataset.viewimg; });
-      if (txImg && txImg.image) openImageViewer(txImg.image);
-      return;
-    }
+    if (imgBtn) { openImageViewer(imgBtn.dataset.viewimg); return; }
     var row = e.target.closest(".tx[data-id]");
     if (!row) return;
     var tx = state.transactions.find(function (t) { return t.id === row.dataset.id; });
@@ -1290,13 +1742,47 @@
   $("homeTxList").addEventListener("click", handleTxClick);
   $("historyTxList").addEventListener("click", handleTxClick);
 
+  $("debtTabs").addEventListener("click", function (e) {
+    var btn = e.target.closest("[data-debtfilter]");
+    if (!btn) return;
+    ui.debtFilter = btn.dataset.debtfilter;
+    renderDebts();
+  });
+  $("debtPeople").addEventListener("click", function (e) {
+    var clear = e.target.closest("[data-clearperson]");
+    if (clear) { ui.debtPerson = ""; renderDebts(); return; }
+    var row = e.target.closest("[data-person]");
+    if (row) { ui.debtPerson = row.dataset.person; ui.debtFilter = "all"; renderDebts(); }
+  });
+  $("debtTxList").addEventListener("click", function (e) {
+    var settle = e.target.closest("[data-settle]");
+    if (settle) { settleLoan(settle.dataset.settle, false); return; }
+    var unsettle = e.target.closest("[data-unsettle]");
+    if (unsettle) { settleLoan(unsettle.dataset.unsettle, false); return; }
+    var repay = e.target.closest("[data-repay]");
+    if (repay) { settleLoan(repay.dataset.repay, true); return; }
+    handleTxClick(e);
+  });
+
   function handleBudgetClick(e) {
     var btn = e.target.closest("[data-budget-cat]");
-    if (!btn) return;
-    setBudget(btn.dataset.budgetCat);
+    if (btn) { openBudgetSheet(btn.dataset.budgetCat); return; }
+    var open = e.target.closest("[data-open-budget]");
+    if (open) openBudgetSheet();
   }
   $("homeBreakdown").addEventListener("click", handleBudgetClick);
   $("insightsBreakdown").addEventListener("click", handleBudgetClick);
+  $("budgetStrip").addEventListener("click", handleBudgetClick);
+  $("budgetClose").addEventListener("click", closeBudgetSheet);
+  $("budgetOverlay").addEventListener("click", function (e) { if (e.target === $("budgetOverlay")) closeBudgetSheet(); });
+  $("saveBudgetBtn").addEventListener("click", saveBudgets);
+
+  document.addEventListener("click", function (e) {
+    var quick = e.target.closest("[data-quickadd]");
+    if (quick) { openSheet(quick.dataset.quickadd); return; }
+    var budget = e.target.closest("[data-open-budget]");
+    if (budget && !e.target.closest("#budgetStrip, #homeBreakdown, #insightsBreakdown")) openBudgetSheet();
+  });
 
   $("searchInput").addEventListener("input", renderHistory);
   $("typeFilter").addEventListener("change", renderHistory);
@@ -1305,7 +1791,7 @@
     if (monthBtn) {
       ui.month = monthBtn.dataset.month;
       ui.allTime = false;
-      renderHistory(); renderHero(); renderBreakdown("homeBreakdown", ui.month, 4); renderInsights();
+      renderHistory(); renderHero(); renderBudgetStrip(); renderBreakdown("homeBreakdown", ui.month, 4); renderInsights();
       return;
     }
     var allBtn = e.target.closest("#allTimeChip");
@@ -1318,16 +1804,16 @@
   });
   $("currencySelect").addEventListener("change", function () { state.currency = this.value; save(); renderAll(); showToast("Currency updated."); });
   $("exportCsvBtn").addEventListener("click", exportCsv);
-  $("backupBtn").addEventListener("click", backupJson);
+  $("backupBtn").addEventListener("click", function () { backupJson(); });
   $("importBtn").addEventListener("click", function () { $("importFile").click(); });
   $("importFile").addEventListener("change", function () { if (this.files && this.files[0]) importJson(this.files[0]); this.value = ""; });
-  $("clearBtn").addEventListener("click", clearAll);
+  $("clearBtn").addEventListener("click", function () { clearAll(); });
   $("checkUpdateBtn").addEventListener("click", function () { checkForUpdate(true); });
   $("downloadUpdateBtn").addEventListener("click", downloadUpdate);
   $("updateUrlInput").addEventListener("change", function () { state.updateUrl = this.value.trim(); save(); });
 
   document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape") { closeImageViewer(); closeSheet(); }
+    if (e.key === "Escape") { closeImageViewer(); closeSheet(); closeBudgetSheet(); }
   });
 
   // SW for web/PWA mode (not file://)
@@ -1335,12 +1821,15 @@
     window.addEventListener("load", function () { navigator.serviceWorker.register("./sw.js").catch(function () {}); });
   }
 
-  // Init
-  applyTheme();
-  $("dateInput").value = today();
-  renderAll();
-  setPage("home");
-})();
+  async function initApp() {
+    applyTheme();
+    $("dateInput").value = today();
+    try { await openPhotoDB(); } catch (e) { dbReady = false; }
+    try { var migrated = await migrateLegacyPhotos(); if (migrated) save(); } catch (e) {}
+    renderAll();
+    setPage("home");
+  }
+  initApp();})();
 </script>
 </body>
 </html>
