@@ -717,7 +717,7 @@
 
   var KEY = "ledgerly.v1";
   var APP_VERSION = "1.8";
-  var DEFAULT_UPDATE_URL = "https://github.com/ledgerly-app/ledgerly-app/releases/latest/download/update.json";
+  var DEFAULT_UPDATE_URL = "https://heartfelt-florentine-2fc532.netlify.app/update.json";
   var CATS = {
     expense: [
       ["Food", "🍔"], ["Transport", "🚗"], ["Shopping", "🛍️"], ["Bills", "🧾"],
@@ -1228,48 +1228,68 @@
     el.style.color = isError ? "var(--expense)" : "var(--muted)";
   }
   function getDefaultUpdateUrl() {
-    if (DEFAULT_UPDATE_URL) return DEFAULT_UPDATE_URL;
-    if (location.protocol === "file:") return "";
-    try { return new URL("update.json", location.href).toString(); } catch (e) { return ""; }
+    if (location.protocol === "http:" || location.protocol === "https:") {
+      try { return new URL("update.json", location.href).toString(); } catch (e) {}
+    }
+    return DEFAULT_UPDATE_URL;
+  }
+  function updateCandidates(explicit) {
+    var list = [];
+    function add(url) {
+      url = String(url || "").trim();
+      if (url && list.indexOf(url) === -1) list.push(url);
+    }
+    add(explicit);
+    add(getDefaultUpdateUrl());
+    add(DEFAULT_UPDATE_URL);
+    return list;
   }
   async function checkForUpdate(manual) {
     var input = $("updateUrlInput");
-    var url = (input && input.value.trim()) || state.updateUrl || getDefaultUpdateUrl();
-    if (!url) {
+    var explicit = (input && input.value.trim()) || state.updateUrl;
+    var candidates = updateCandidates(explicit);
+    if (!candidates.length) {
       setUpdateStatus("No update URL set. Host update.json and paste its URL here.", true);
       if (manual) showToast("Set an update URL first.");
       return;
     }
-    if (input) input.value = url;
-    state.updateUrl = url;
+    var url = candidates[0];
+    if (input) input.value = explicit || getDefaultUpdateUrl();
+    state.updateUrl = explicit;
     save();
     setUpdateStatus("Checking for updates...");
     $("downloadUpdateBtn").classList.add("hidden");
     ui.latestUpdate = null;
-    try {
-      var res = await fetch(url, { cache: "no-store" });
-      if (!res.ok) throw new Error("HTTP " + res.status);
-      var data = await res.json();
-      var latest = String(data.version || data.latest || "").trim();
-      var apkUrl = String(data.apkUrl || data.url || "").trim();
-      if (!latest || !apkUrl) throw new Error("update.json must include version and apkUrl");
-      if (!/^https?:\/\//i.test(apkUrl)) {
-        try { apkUrl = new URL(apkUrl, url).toString(); } catch (e) { throw new Error("Invalid apkUrl"); }
+    var lastError = null;
+    for (var i = 0; i < candidates.length; i++) {
+      url = candidates[i];
+      try {
+        var res = await fetch(url, { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        var data = await res.json();
+        var latest = String(data.version || data.latest || "").trim();
+        var apkUrl = String(data.apkUrl || data.url || "").trim();
+        if (!latest || !apkUrl) throw new Error("update.json must include version and apkUrl");
+        if (!/^https?:\/\//i.test(apkUrl)) {
+          try { apkUrl = new URL(apkUrl, url).toString(); } catch (e) { throw new Error("Invalid apkUrl"); }
+        }
+        var notes = String(data.notes || "").trim();
+        if (isNewerVersion(latest, APP_VERSION)) {
+          ui.latestUpdate = { version: latest, apkUrl: apkUrl, notes: notes };
+          $("downloadUpdateBtn").classList.remove("hidden");
+          setUpdateStatus("Update available: v" + latest + (notes ? " — " + notes : "") + ". Tap Download update.");
+          if (manual) showToast("Update available: v" + latest);
+        } else {
+          setUpdateStatus("You're up to date (v" + APP_VERSION + "). Latest: v" + latest + ".");
+          if (manual) showToast("You're up to date.");
+        }
+        return;
+      } catch (err) {
+        lastError = err;
       }
-      var notes = String(data.notes || "").trim();
-      if (isNewerVersion(latest, APP_VERSION)) {
-        ui.latestUpdate = { version: latest, apkUrl: apkUrl, notes: notes };
-        $("downloadUpdateBtn").classList.remove("hidden");
-        setUpdateStatus("Update available: v" + latest + (notes ? " — " + notes : "") + ". Tap Download update.");
-        if (manual) showToast("Update available: v" + latest);
-      } else {
-        setUpdateStatus("You're up to date (v" + APP_VERSION + "). Latest: v" + latest + ".");
-        if (manual) showToast("You're up to date.");
-      }
-    } catch (err) {
-      setUpdateStatus("Could not check for updates. Make sure the URL is reachable and CORS allows this app. " + (err && err.message ? err.message : ""), true);
-      if (manual) showToast("Update check failed.");
     }
+    setUpdateStatus("Could not check for updates. Host update.json where this app can reach it, or paste a working URL above. " + (lastError && lastError.message ? lastError.message : ""), true);
+    if (manual) showToast("Update check failed.");
   }
   function downloadUpdate() {
     if (!ui.latestUpdate || !ui.latestUpdate.apkUrl) { showToast("Check for an update first."); return; }

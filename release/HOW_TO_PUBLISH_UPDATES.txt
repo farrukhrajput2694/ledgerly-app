@@ -1,26 +1,34 @@
-﻿LEDGERLY UPDATE PUBLISHING (GITHUB RELEASES)
-===========================================
+﻿LEDGERLY UPDATE HOSTING (NO GITHUB REQUIRED)
+============================================
 
-1. Sign in to GitHub CLI on the computer that builds the APK:
-   & "C:\Program Files\GitHub CLI\gh.exe" auth login
+The app checks for updates by reading a small JSON file named update.json.
+You can host the two files in this folder anywhere that serves plain HTTPS files:
+- Ledgerly.apk
+- update.json
 
-2. Confirm or change the GitHub repository name in these URLs:
-   - index.html -> DEFAULT_UPDATE_URL
-   - update.json and release\update.json -> apkUrl
-   Current placeholder: github.com/ledgerly-app/ledgerly-app
+Current default manifest URL used by the app:
+https://heartfelt-florentine-2fc532.netlify.app/update.json
 
-3. Create the repository once (private or public):
-   & "C:\Program Files\GitHub CLI\gh.exe" repo create ledgerly-app --private --source=. --remote=origin --push
+If you use a different host, open the app's Settings screen and paste your manifest URL into "Update manifest URL".
 
-4. Build a signed APK:
-   cd C:\Users\farru\ExpenseTracker\android-app
-   .\build-apk.ps1
+Netlify Drop (easiest):
+1. Open https://app.netlify.com/drop in a browser.
+2. Drag this entire release folder onto the page.
+3. Netlify gives you a site URL, for example https://your-site.netlify.app.
+4. In the app, set Update manifest URL to:
+   https://your-site.netlify.app/update.json
 
-5. Copy the APK into the release folder:
-   Copy-Item ..\Ledgerly.apk ..\release\Ledgerly.apk -Force
+Any static web host works:
+Upload Ledgerly.apk and update.json to the same folder. The apkUrl inside update.json can be absolute or relative. This folder uses an absolute URL; if you use a different host, either edit update.json or let the app resolve a relative value like "Ledgerly.apk".
 
-6. Publish a GitHub Release with both assets (run from the project root):
-   & "C:\Program Files\GitHub CLI\gh.exe" release create v1.8 "release\Ledgerly.apk" "release\update.json" --title "Ledgerly 1.8" --notes "Debts screen, budgets, safer photos, faster entry"
+update.json format:
+{
+  "version": "1.8",
+  "versionCode": 9,
+  "apkUrl": "https://your-site.netlify.app/Ledgerly.apk",
+  "notes": "What changed in this version"
+}
 
-The app's update checker reads update.json from the same release and installs Ledgerly.apk after confirmation.
-Sideloaded Android apps cannot install silently; Android always shows an install confirmation.
+Important:
+Sideloaded Android apps cannot install silently. Android will always ask you to confirm the install after the APK downloads.
+Keep the debug.jks keystore in android-app if you want future updates to install over this build.

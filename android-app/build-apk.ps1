@@ -73,7 +73,7 @@ foreach ($k in $sizes.Keys) {
 }
 
 # Bundle the web app as offline assets
-$include = @('index.html', 'manifest.webmanifest', 'sw.js', 'icon.svg', 'icon-180.png', 'icon-192.png', 'icon-512.png')
+$include = @('index.html', 'update.json', 'manifest.webmanifest', 'sw.js', 'icon.svg', 'icon-180.png', 'icon-192.png', 'icon-512.png')
 Get-ChildItem -Path $parent -File | Where-Object { $include -contains $_.Name } | Copy-Item -Destination (Join-Path $work 'assets') -Force
 
 Write-Host 'Compiling resources...'
