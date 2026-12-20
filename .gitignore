@@ -2,3 +2,7 @@
 android-sdk/
 *.zip
 *.tmp
+*.idsig
+ledgerly.secure.v1*
+ledgerly-backup*.json
+ledgerly-encrypted-backup*.json

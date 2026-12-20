@@ -1,6 +1,6 @@
 ﻿{
-  "version": "1.8",
-  "versionCode": 9,
+  "version": "1.9",
+  "versionCode": 10,
   "apkUrl": "https://heartfelt-florentine-2fc532.netlify.app/Ledgerly.apk",
-  "notes": "Major upgrade: dedicated Debts screen, repayment actions, due dates, monthly budgets without pop-ups, safer photo storage, and faster add/edit flow."
+  "notes": "Encrypted storage, encrypted photos and backups, lock screen, auto-lock, and public-source-ready security documentation."
 }

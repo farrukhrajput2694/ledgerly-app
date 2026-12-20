@@ -23,10 +23,10 @@ Upload Ledgerly.apk and update.json to the same folder. The apkUrl inside update
 
 update.json format:
 {
-  "version": "1.8",
-  "versionCode": 9,
+  "version": "1.9",
+  "versionCode": 10,
   "apkUrl": "https://your-site.netlify.app/Ledgerly.apk",
-  "notes": "What changed in this version"
+  "notes": "Encrypted storage, encrypted photos and backups, lock screen, auto-lock"
 }
 
 Important:

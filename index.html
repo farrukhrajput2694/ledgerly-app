@@ -312,6 +312,17 @@
   .badge { display: inline-block; padding: 3px 7px; border-radius: 999px; font-size: 10px; font-weight: 850; letter-spacing: .03em; background: var(--panel-2); color: var(--muted); }
   .badge.overdue { background: var(--expense-soft); color: var(--expense); }
   .badge.open { background: var(--blue-soft); color: var(--blue); }
+  /* Lock and encryption UI */
+  .lock-overlay { position: fixed; inset: 0; z-index: 140; display: grid; place-items: center; padding: 20px; background: rgba(8,11,17,.72); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
+  .lock-card { width: min(430px, 100%); background: var(--panel); border: 1px solid var(--line); border-radius: 26px; padding: 26px 22px; box-shadow: 0 28px 90px rgba(0,0,0,.45); }
+  .lock-logo { width: 54px; height: 54px; border-radius: 17px; display: grid; place-items: center; font-size: 26px; margin: 0 auto 14px; background: var(--accent-soft); border: 1px solid var(--line); }
+  .lock-card h2 { margin: 0 0 8px; font-size: 23px; letter-spacing: -.5px; text-align: center; }
+  .lock-card p { margin: 0 0 18px; color: var(--muted); font-size: 13px; line-height: 1.6; text-align: center; }
+  .lock-card .field-label { margin-top: 12px; }
+  .lock-card .field-input { margin-bottom: 4px; }
+  .lock-error { min-height: 18px; color: var(--expense) !important; font-size: 12px !important; margin: 8px 0 4px !important; }
+  .lock-foot { margin-top: 16px !important; font-size: 11px !important; }
+  .security-badge { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; background: var(--income-soft); color: var(--income); font-size: 11px; font-weight: 850; margin-bottom: 8px; }
 </style>
 </head>
 <body>
@@ -537,6 +548,15 @@
           </div>
 
           <div class="setting-group">
+            <span class="setting-label">Security</span>
+            <span class="security-badge">🔐 AES-256 encrypted</span>
+            <p class="setting-help" id="securityNote">Transactions, budgets, photos, and backups are encrypted with your passphrase.</p>
+            <div class="btn-row" style="margin-top:10px;">
+              <button class="btn btn-secondary" id="lockNowBtn">Lock now</button>
+            </div>
+          </div>
+
+          <div class="setting-group">
             <span class="setting-label">Your data</span>
             <div class="btn-row">
               <button class="btn btn-secondary" id="exportCsvBtn">Export CSV</button>
@@ -685,6 +705,24 @@
     </div>
   </div>
 
+  <!-- Lock screen -->
+  <div class="lock-overlay hidden" id="lockOverlay" aria-hidden="true">
+    <div class="lock-card" role="dialog" aria-modal="true" aria-labelledby="lockTitle">
+      <div class="lock-logo">🔐</div>
+      <h2 id="lockTitle">Unlock Ledgerly</h2>
+      <p id="lockHelp">Your data is encrypted on this device. Enter your passphrase to open it.</p>
+      <form id="lockForm" autocomplete="off">
+        <label class="field-label" for="passInput" id="passLabel">Passphrase</label>
+        <input class="field-input" id="passInput" type="password" inputmode="text" autocomplete="current-password" required>
+        <label class="field-label hidden" for="confirmInput" id="confirmLabel">Confirm passphrase</label>
+        <input class="field-input hidden" id="confirmInput" type="password" inputmode="text" autocomplete="new-password">
+        <p class="lock-error" id="lockError"></p>
+        <button type="submit" class="save-btn" id="lockBtn">Unlock</button>
+      </form>
+      <p class="lock-foot">Ledgerly cannot recover a forgotten passphrase. Keep it somewhere safe.</p>
+    </div>
+  </div>
+
   <!-- Budget sheet -->
   <div class="sheet-overlay" id="budgetOverlay" aria-hidden="true">
     <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="budgetTitle">
@@ -716,7 +754,15 @@
   "use strict";
 
   var KEY = "ledgerly.v1";
-  var APP_VERSION = "1.8";
+  var SECURE_KEY = "ledgerly.secure.v1";
+  var BACKUP_FORMAT = "ledgerly-encrypted-backup-v1";
+  var PBKDF2_ITERATIONS = 150000;
+  var cryptoKey = null;
+  var saltBytes = null;
+  var unlocked = false;
+  var saveQueue = Promise.resolve();
+  var lastActivity = Date.now();
+  var APP_VERSION = "1.9";
   var DEFAULT_UPDATE_URL = "https://heartfelt-florentine-2fc532.netlify.app/update.json";
   var CATS = {
     expense: [
@@ -758,23 +804,88 @@
     if (!isFinite(tx.amount) || tx.amount < 0) tx.amount = 0;
     return tx;
   }
-  function load() {
+  function defaultState() {
+    return { transactions: [], currency: "USD", theme: "dark", budgets: {}, monthlyBudget: 0, lastCats: {}, updateUrl: "" };
+  }
+  function normalizeState(data) {
+    var s = defaultState();
+    if (!data || typeof data !== "object") return s;
+    s.transactions = (Array.isArray(data.transactions) ? data.transactions : []).map(normalizeTx).filter(function (t) { return t && t.amount > 0; });
+    s.budgets = (data.budgets && typeof data.budgets === "object") ? data.budgets : {};
+    s.lastCats = (data.lastCats && typeof data.lastCats === "object") ? data.lastCats : {};
+    s.currency = data.currency || "USD";
+    s.theme = data.theme || "dark";
+    s.monthlyBudget = isFinite(Number(data.monthlyBudget)) ? Number(data.monthlyBudget) : 0;
+    s.updateUrl = typeof data.updateUrl === "string" ? data.updateUrl : "";
+    return s;
+  }
+  function loadLegacyState() {
     try {
       var raw = localStorage.getItem(KEY);
       if (!raw) return null;
       var data = JSON.parse(raw);
-      if (!data || !Array.isArray(data.transactions)) return null;
-      data.transactions = data.transactions.map(normalizeTx).filter(function (t) { return t && t.amount > 0; });
-      return data;
+      return data && Array.isArray(data.transactions) ? normalizeState(data) : null;
     } catch (e) { return null; }
   }
-  var state = load() || { transactions: [], currency: "USD", theme: "dark", budgets: {}, monthlyBudget: 0, lastCats: {}, updateUrl: "" };
-  if (!state.budgets) state.budgets = {};
-  if (!state.lastCats || typeof state.lastCats !== "object") state.lastCats = {};
-  if (!state.currency) state.currency = "USD";
-  if (!state.theme) state.theme = "dark";
-  state.monthlyBudget = isFinite(Number(state.monthlyBudget)) ? Number(state.monthlyBudget) : 0;
-  if (typeof state.updateUrl !== "string") state.updateUrl = "";
+  function loadEncryptedEnvelope() {
+    try {
+      var raw = localStorage.getItem(SECURE_KEY);
+      if (!raw) return null;
+      var data = JSON.parse(raw);
+      return (data && data.v === 1 && typeof data.ct === "string") ? data : null;
+    } catch (e) { return null; }
+  }
+  var state = defaultState();
+
+  var encoder = new TextEncoder();
+  var decoder = new TextDecoder();
+  function bytesToB64(bytes) {
+    var s = "";
+    for (var i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
+    return btoa(s);
+  }
+  function b64ToBytes(s) {
+    var bin = atob(s);
+    var out = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+  function randomBytes(n) { return crypto.getRandomValues(new Uint8Array(n)); }
+  function cryptoAvailable() { return !!(window.crypto && window.crypto.subtle && window.TextEncoder && window.TextDecoder); }
+  async function deriveKey(passphrase, salt) {
+    if (!cryptoAvailable()) throw new Error("This browser does not support encryption. Use a modern browser or the APK.");
+    var material = await crypto.subtle.importKey("raw", encoder.encode(passphrase), "PBKDF2", false, ["deriveKey"]);
+    return crypto.subtle.deriveKey(
+      { name: "PBKDF2", salt: salt, iterations: PBKDF2_ITERATIONS, hash: "SHA-256" },
+      material,
+      { name: "AES-GCM", length: 256 },
+      false,
+      ["encrypt", "decrypt"]
+    );
+  }
+  async function encryptValue(value, key, includeSalt) {
+    var iv = randomBytes(12);
+    var plain = encoder.encode(JSON.stringify(value));
+    var ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv: iv }, key, plain);
+    return {
+      v: 1,
+      alg: "AES-GCM",
+      iter: PBKDF2_ITERATIONS,
+      salt: (includeSalt && saltBytes) ? bytesToB64(saltBytes) : null,
+      iv: bytesToB64(iv),
+      ct: bytesToB64(new Uint8Array(ct))
+    };
+  }
+  async function decryptValue(env, key) {
+    if (!env || env.v !== 1 || typeof env.ct !== "string" || typeof env.iv !== "string") throw new Error("Invalid encrypted data");
+    var plain = await crypto.subtle.decrypt(
+      { name: "AES-GCM", iv: b64ToBytes(env.iv) },
+      key,
+      b64ToBytes(env.ct)
+    );
+    return JSON.parse(decoder.decode(plain));
+  }
+  function isEncryptedEnvelope(v) { return !!(v && typeof v === "object" && v.v === 1 && typeof v.ct === "string" && typeof v.iv === "string"); }
 
   var DB_NAME = "ledgerly-db";
   var PHOTO_STORE = "photos";
@@ -804,11 +915,22 @@
       } catch (e) { reject(e); }
     });
   }
-  function photoPut(id, data) { return idbRequest("readwrite", function (s) { return s.put(data, id); }); }
-  function photoGet(id) { return idbRequest("readonly", function (s) { return s.get(id); }); }
+  function photoPutRaw(id, data) { return idbRequest("readwrite", function (s) { return s.put(data, id); }); }
+  function photoGetRaw(id) { return idbRequest("readonly", function (s) { return s.get(id); }); }
   function photoDel(id) { return idbRequest("readwrite", function (s) { return s.delete(id); }); }
   function photoClear() { return idbRequest("readwrite", function (s) { return s.clear(); }); }
-  function photoAll() {
+  async function photoPut(id, data) {
+    if (!unlocked || !cryptoKey) return photoPutRaw(id, data);
+    return photoPutRaw(id, await encryptValue(data, cryptoKey, false));
+  }
+  async function photoGet(id) {
+    var raw = await photoGetRaw(id);
+    if (!raw) return null;
+    if (!isEncryptedEnvelope(raw)) return raw;
+    if (!cryptoKey) throw new Error("App is locked");
+    return decryptValue(raw, cryptoKey);
+  }
+  function photoAllRaw() {
     return new Promise(function (resolve, reject) {
       if (!photoDb) { reject(new Error("Photo storage unavailable")); return; }
       var out = {};
@@ -823,6 +945,26 @@
         req.onerror = function () { reject(req.error || new Error("Could not read photos")); };
       } catch (e) { reject(e); }
     });
+  }
+  async function photoAll() {
+    var raw = await photoAllRaw();
+    var out = {};
+    for (var id in raw) { if (Object.prototype.hasOwnProperty.call(raw, id)) out[id] = await photoGet(id); }
+    return out;
+  }
+  async function encryptLegacyPhotos() {
+    if (!dbReady || !cryptoKey) return false;
+    var raw = await photoAllRaw();
+    var changed = false;
+    for (var id in raw) {
+      if (!Object.prototype.hasOwnProperty.call(raw, id)) continue;
+      var v = raw[id];
+      if (typeof v === "string" && v.indexOf("data:image/") === 0) {
+        await photoPutRaw(id, await encryptValue(v, cryptoKey, false));
+        changed = true;
+      }
+    }
+    return changed;
   }
   async function migrateLegacyPhotos() {
     if (!dbReady) return false;
@@ -839,24 +981,33 @@
 
   var ui = { page: "home", month: ym(new Date()), type: "expense", category: "Food", loanDir: "lent", debtFilter: "owed", debtPerson: "", showDetails: false, editingId: null, undo: null, undoTimer: null, toastTimer: null, allTime: false, pendingImage: null, pendingImageId: null, originalImageId: null, latestUpdate: null };
 
+  function snapshotState() {
+    return {
+      transactions: state.transactions.map(function (t) {
+        var x = {};
+        for (var k in t) { if (Object.prototype.hasOwnProperty.call(t, k)) x[k] = t[k]; }
+        if (dbReady && x.imageId) x.image = null;
+        return x;
+      }),
+      currency: state.currency,
+      theme: state.theme,
+      budgets: state.budgets,
+      monthlyBudget: state.monthlyBudget,
+      lastCats: state.lastCats,
+      updateUrl: state.updateUrl
+    };
+  }
+  async function persistNow() {
+    if (!unlocked || !cryptoKey) return false;
+    var envelope = await encryptValue(snapshotState(), cryptoKey, true);
+    localStorage.setItem(SECURE_KEY, JSON.stringify(envelope));
+    localStorage.removeItem(KEY);
+    return true;
+  }
   function save() {
-    try {
-      var clean = {
-        transactions: state.transactions.map(function (t) {
-          var x = {};
-          for (var k in t) { if (Object.prototype.hasOwnProperty.call(t, k)) x[k] = t[k]; }
-          if (dbReady && x.imageId) x.image = null;
-          return x;
-        }),
-        currency: state.currency,
-        theme: state.theme,
-        budgets: state.budgets,
-        monthlyBudget: state.monthlyBudget,
-        lastCats: state.lastCats,
-        updateUrl: state.updateUrl
-      };
-      localStorage.setItem(KEY, JSON.stringify(clean));
-    } catch (e) { showToast("Storage is full. Export a backup."); }
+    if (!unlocked) return Promise.resolve(false);
+    saveQueue = saveQueue.then(persistNow).catch(function (e) { showToast("Could not save encrypted data."); });
+    return saveQueue;
   }
   function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
   function pad(n) { return n < 10 ? "0" + n : "" + n; }
@@ -909,6 +1060,81 @@
   function txsForMonth(key) { return state.transactions.filter(function (t) { return t.date.slice(0,7) === key; }); }
   function byDateDesc(list) { return list.slice().sort(function (a,b) { return b.date.localeCompare(a.date) || String(b.createdAt||"").localeCompare(String(a.createdAt||"")); }); }
   var $ = function (id) { return document.getElementById(id); };
+
+  var lockMode = "unlock";
+  function showLock(mode) {
+    lockMode = mode;
+    var setup = mode === "setup";
+    $("lockOverlay").classList.remove("hidden");
+    $("lockOverlay").setAttribute("aria-hidden", "false");
+    $("lockTitle").textContent = setup ? "Secure your Ledgerly" : "Unlock Ledgerly";
+    $("lockHelp").textContent = setup
+      ? "Create a passphrase. It encrypts your transactions, budgets, photos, and backups on this device."
+      : "Your data is encrypted on this device. Enter your passphrase to open it.";
+    $("passLabel").textContent = setup ? "New passphrase" : "Passphrase";
+    $("confirmLabel").classList.toggle("hidden", !setup);
+    $("confirmInput").classList.toggle("hidden", !setup);
+    $("lockBtn").textContent = setup ? "Encrypt and continue" : "Unlock";
+    $("passInput").value = "";
+    $("confirmInput").value = "";
+    $("lockError").textContent = "";
+    setTimeout(function () { try { $("passInput").focus(); } catch (e) {} }, 120);
+  }
+  function hideLock() {
+    $("lockOverlay").classList.add("hidden");
+    $("lockOverlay").setAttribute("aria-hidden", "true");
+    $("passInput").value = "";
+    $("confirmInput").value = "";
+  }
+  function setLockError(msg) { $("lockError").textContent = msg || ""; }
+  async function handleLockSubmit(e) {
+    e.preventDefault();
+    var pass = $("passInput").value;
+    var confirm = $("confirmInput").value;
+    if (!pass || pass.length < 4) { setLockError("Use at least 4 characters."); return; }
+    if (lockMode === "setup" && pass !== confirm) { setLockError("Passphrases do not match."); return; }
+    setLockError("Working...");
+    try {
+      var env = loadEncryptedEnvelope();
+      if (lockMode === "unlock" && !env) { showLock("setup"); return; }
+      saltBytes = env && env.salt ? b64ToBytes(env.salt) : randomBytes(16);
+      cryptoKey = await deriveKey(pass, saltBytes);
+      if (lockMode === "unlock") {
+        var plain = await decryptValue(env, cryptoKey);
+        state = normalizeState(plain);
+      } else {
+        var legacy = loadLegacyState();
+        state = legacy || defaultState();
+      }
+      unlocked = true;
+      await migrateLegacyPhotos();
+      await encryptLegacyPhotos();
+      await persistNow();
+      hideLock();
+      renderAll();
+      setPage("home");
+      showToast(lockMode === "setup" ? "Encryption is on." : "Welcome back.");
+      lastActivity = Date.now();
+    } catch (err) {
+      unlocked = false;
+      cryptoKey = null;
+      saltBytes = null;
+      setLockError("Wrong passphrase, or this data could not be decrypted.");
+    }
+  }
+  async function lockApp() {
+    if (!unlocked) return;
+    await saveQueue;
+    unlocked = false;
+    cryptoKey = null;
+    saltBytes = null;
+    state = defaultState();
+    try { closeSheet(); closeBudgetSheet(); closeImageViewer(); } catch (e) {}
+    try { renderAll(); } catch (e) {}
+    showLock("unlock");
+  }
+  function touchActivity() { lastActivity = Date.now(); }
+  setInterval(function () { if (unlocked && Date.now() - lastActivity > 10 * 60 * 1000) lockApp(); }, 30000);
 
   function showToast(msg, actionLabel, action) {
     $("toastMsg").textContent = msg;
@@ -1304,6 +1530,10 @@
     $("storageNote").textContent = count + " transaction" + (count === 1 ? "" : "s") + " stored locally on this device." + photoNote;
     var vn = $("versionNote");
     if (vn) vn.textContent = "App version: " + APP_VERSION + " · Currency: " + state.currency + ".";
+    var sn = $("securityNote");
+    if (sn) sn.textContent = unlocked
+      ? "Unlocked. Transactions, budgets, and photos are encrypted with AES-256 using your passphrase. JSON backups are encrypted too. CSV exports are plain text."
+      : "Locked. Unlock to view or export your data.";
     var u = $("updateUrlInput");
     if (u && !u.value) u.value = state.updateUrl || getDefaultUpdateUrl();
   }
@@ -1622,12 +1852,20 @@
     showToast("CSV exported.");
   }
   async function backupJson() {
-    var photos = {};
-    if (dbReady) { try { photos = await photoAll(); } catch (e) {} }
-    var payload = JSON.parse(JSON.stringify(state));
-    payload.photos = photos;
-    download(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }), "ledgerly-backup.json");
-    showToast("Backup downloaded with photos.");
+    if (!unlocked) { showToast("Unlock the app first."); return; }
+    try {
+      var dataEnv = await encryptValue(snapshotState(), cryptoKey, true);
+      var rawPhotos = dbReady ? await photoAllRaw() : {};
+      var photos = {};
+      for (var id in rawPhotos) {
+        if (!Object.prototype.hasOwnProperty.call(rawPhotos, id)) continue;
+        var v = rawPhotos[id];
+        photos[id] = isEncryptedEnvelope(v) ? v : await encryptValue(v, cryptoKey, false);
+      }
+      var payload = { format: BACKUP_FORMAT, v: 1, appVersion: APP_VERSION, data: dataEnv, photos: photos };
+      download(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }), "ledgerly-encrypted-backup.json");
+      showToast("Encrypted backup downloaded. Use the same passphrase to import it.");
+    } catch (e) { showToast("Could not create encrypted backup."); }
   }
   function download(blob, name) {
     var url = URL.createObjectURL(blob);
@@ -1639,46 +1877,39 @@
     var reader = new FileReader();
     reader.onload = async function () {
       try {
-        var data = JSON.parse(String(reader.result || ""));
+        if (!unlocked) { showToast("Unlock the app first."); return; }
+        var parsed = JSON.parse(String(reader.result || ""));
+        var encrypted = !!parsed && parsed.format === BACKUP_FORMAT;
+        var data = encrypted ? await decryptValue(parsed.data, cryptoKey) : parsed;
         if (!data || !Array.isArray(data.transactions)) throw new Error("Invalid backup");
-        var clean = data.transactions.filter(function (t) { return t && t.id && t.type && t.category && t.date && isFinite(Number(t.amount)); }).map(function (t) {
-          return {
-            id: String(t.id), type: t.type === "income" ? "income" : (t.type === "loan" ? "loan" : "expense"),
-            amount: Number(t.amount), category: String(t.category), date: String(t.date), note: String(t.note || ""),
-            debt: String(t.debt || ""), person: String(t.person || t.debt || ""),
-            loanDir: t.loanDir === "borrowed" ? "borrowed" : (t.loanDir === "lent" ? "lent" : null),
-            dueDate: String(t.dueDate || ""), settled: !!t.settled, settledDate: String(t.settledDate || ""),
-            imageId: (typeof t.imageId === "string" && t.imageId) ? t.imageId : null,
-            image: (typeof t.image === "string" && t.image.indexOf("data:image/") === 0) ? t.image : null,
-            createdAt: Number(t.createdAt || Date.now())
-          };
-        });
-        state.transactions = clean;
-        state.currency = data.currency || state.currency;
-        state.theme = data.theme || state.theme;
-        state.budgets = (data.budgets && typeof data.budgets === "object") ? data.budgets : {};
-        state.monthlyBudget = isFinite(Number(data.monthlyBudget)) ? Number(data.monthlyBudget) : 0;
-        state.lastCats = (data.lastCats && typeof data.lastCats === "object") ? data.lastCats : {};
+        var photos = (parsed.photos && typeof parsed.photos === "object") ? parsed.photos : {};
+        state = normalizeState(data);
         if (dbReady) {
-          try {
-            await photoClear();
-            var photos = (data.photos && typeof data.photos === "object") ? data.photos : {};
-            for (var pid in photos) { if (Object.prototype.hasOwnProperty.call(photos, pid)) await photoPut(pid, photos[pid]); }
-            for (var i = 0; i < state.transactions.length; i++) {
-              var tx = state.transactions[i];
-              if (tx.image && tx.image.indexOf("data:image/") === 0) {
-                var id = tx.imageId || ("photo_" + tx.id);
-                await photoPut(id, tx.image); tx.imageId = id; tx.image = null;
-              }
+          await photoClear();
+          for (var pid in photos) {
+            if (!Object.prototype.hasOwnProperty.call(photos, pid)) continue;
+            if (encrypted && isEncryptedEnvelope(photos[pid])) await photoPutRaw(pid, photos[pid]);
+            else await photoPut(pid, photos[pid]);
+          }
+          for (var i = 0; i < state.transactions.length; i++) {
+            var tx = state.transactions[i];
+            if (tx.image && tx.image.indexOf("data:image/") === 0) {
+              var id = tx.imageId || ("photo_" + tx.id);
+              await photoPut(id, tx.image);
+              tx.imageId = id;
+              tx.image = null;
             }
-          } catch (e) {}
+          }
         }
-        save(); renderAll(); showToast("Backup imported.");
-      } catch (err) { showToast("Could not import that file."); }
+        await persistNow();
+        renderAll();
+        showToast(encrypted ? "Encrypted backup imported." : "Backup imported and encrypted.");
+      } catch (err) {
+        showToast(encrypted ? "Backup passphrase does not match this app." : "Could not import that file.");
+      }
     };
     reader.readAsText(file);
-  }
-  async function clearAll() {
+  }  async function clearAll() {
     if (!confirm("Clear all transactions, budgets, and photos from this device? This cannot be undone.")) return;
     if (dbReady) { try { await photoClear(); } catch (e) {} }
     state.transactions = []; state.budgets = {}; state.monthlyBudget = 0; state.lastCats = {};
@@ -1828,6 +2059,10 @@
   $("importBtn").addEventListener("click", function () { $("importFile").click(); });
   $("importFile").addEventListener("change", function () { if (this.files && this.files[0]) importJson(this.files[0]); this.value = ""; });
   $("clearBtn").addEventListener("click", function () { clearAll(); });
+  $("lockNowBtn").addEventListener("click", function () { lockApp(); });
+  $("lockForm").addEventListener("submit", handleLockSubmit);
+  document.addEventListener("pointerdown", touchActivity, true);
+  document.addEventListener("keydown", touchActivity, true);
   $("checkUpdateBtn").addEventListener("click", function () { checkForUpdate(true); });
   $("downloadUpdateBtn").addEventListener("click", downloadUpdate);
   $("updateUrlInput").addEventListener("change", function () { state.updateUrl = this.value.trim(); save(); });
@@ -1845,9 +2080,9 @@
     applyTheme();
     $("dateInput").value = today();
     try { await openPhotoDB(); } catch (e) { dbReady = false; }
-    try { var migrated = await migrateLegacyPhotos(); if (migrated) save(); } catch (e) {}
     renderAll();
     setPage("home");
+    showLock(loadEncryptedEnvelope() ? "unlock" : "setup");
   }
   initApp();})();
 </script>

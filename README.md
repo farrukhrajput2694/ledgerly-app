@@ -1,6 +1,6 @@
 # Ledgerly — phone expense & income tracker
 
-A single-page, installable app (PWA). Fast, offline-capable, and private: all data lives in your browser's local storage.
+A single-page, installable app (PWA) and Android APK. Fast, offline-capable, and private: all personal data is encrypted on your device with a passphrase. See [SECURITY.md](SECURITY.md).
 
 ## Get it on your phone (recommended: free HTTPS hosting)
 
@@ -32,11 +32,12 @@ This works fine for using the app, but browsers won't offer "Install app" over p
 - **+** button (bottom right) jumps back to quick add.
 - Tap a transaction to edit it; swipe/tap ✕ to delete with **Undo**.
 - Tap a budget amount in "Where it went" to set a monthly limit per category.
-- **Data & settings** has currency, CSV export, JSON backup, import, and clear.
+- On first launch, create a passphrase. Ledgerly encrypts your data with it and auto-locks after 10 minutes.
+- **Data & settings** has currency, encrypted JSON backup/import, plain-text CSV export, clear, and **Lock now**.
 
 ## Moving data between phones
 
-Data is per-device. On the old phone: **Data & settings → Backup JSON**. Send that file to the new phone, then **Import backup** there.
+Data is per-device. On the old phone: **Data & settings → Backup JSON**. Send the encrypted file to the new phone, then **Import backup** there using the same passphrase.
 
 ## Files
 
