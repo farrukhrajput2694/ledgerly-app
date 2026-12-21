@@ -1,6 +1,6 @@
 ﻿{
-  "version": "2.0",
-  "versionCode": 11,
+  "version": "2.1",
+  "versionCode": 12,
   "apkUrl": "https://github.com/farrukhrajput2694/ledgerly-app/releases/latest/download/Ledgerly.apk",
-  "notes": "Hisaab rebrand, new logo, and automatic update check/download on app open (Android still confirms install)."
+  "notes": "Big v2.1 upgrade: fresh visual redesign, levels/badges/streaks, insights and forecasts, quick-add templates and faster PKR entry."
 }
