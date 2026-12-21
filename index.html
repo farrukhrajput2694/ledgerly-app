@@ -397,6 +397,14 @@ button,.nav-item,.tx,.card,.chip,.filter-chip,.action{touch-action:manipulation;
 .field-input,.amount-input,.note-input{-webkit-user-select:text;user-select:text}
 .toast-inner{background:#0d1b17;border-color:rgba(57,255,176,.24)}
 .lock-overlay{background:rgba(2,5,5,.84)}
+
+/* v2.3 — lock to device width, fix entry sheet and native update checks */
+html,body{width:100%;max-width:100%;overflow-x:hidden}
+.app,main,section{width:100%;max-width:100%;box-sizing:border-box}
+.sheet-overlay{left:0;right:0;width:100%;max-width:100vw;padding:0}
+.sheet{width:100%;max-width:100vw;box-sizing:border-box;margin:0 auto;border-radius:24px 24px 0 0;overflow-x:hidden}
+@media(min-width:860px){.sheet{max-width:720px;border-radius:28px 28px 20px 20px;margin-bottom:10px}}
+.amount-box,.seg,.cat-grid,.form-grid,.quick-actions,.template-row{max-width:100%;box-sizing:border-box}
 </style>
 </head>
 <body>
@@ -620,7 +628,7 @@ button,.nav-item,.tx,.card,.chip,.filter-chip,.action{touch-action:manipulation;
 "use strict";
 var KEY="ledgerly.v1",SECURE_KEY="ledgerly.secure.v1",BACKUP_FORMAT="ledgerly-encrypted-backup-v1";
 var PBKDF2_ITERATIONS=150000,cryptoKey=null,saltBytes=null,unlocked=false,saveQueue=Promise.resolve(),lastActivity=Date.now();
-var APP_VERSION="2.2",DEFAULT_UPDATE_URL="https://github.com/farrukhrajput2694/ledgerly-app/releases/latest/download/update.json";
+var APP_VERSION="2.3",DEFAULT_UPDATE_URL="https://github.com/farrukhrajput2694/ledgerly-app/releases/latest/download/update.json";
 var CATS={
  expense:[["Food","🍜"],["Transport","🚕"],["Shopping","🛍️"],["Bills","🧾"],["Home","🏠"],["Health","💊"],["Fun","🎮"],["Education","📚"],["Other","✨"]],
  income:[["Salary","💼"],["Freelance","🛠️"],["Business","📈"],["Gift","🎁"],["Invest","💹"],["Refund","↩️"],["Other","✨"]],
@@ -871,7 +879,7 @@ function openSheet(type,tx){
  $("cancelEditBtn").classList.toggle("hidden",!tx);$("deleteEditBtn").classList.toggle("hidden",!tx);$("repeatBtn").classList.toggle("hidden",!tx);
  $("amountInput").value=tx?String(tx.amount):"";$("dateInput").value=tx?tx.date:today();$("noteInput").value=tx?(tx.note||""):"";$("personInput").value=tx?(tx.person||tx.debt||""):"";$("dueDateInput").value=tx?(tx.dueDate||""):"";$("loanSettled").checked=!!(tx&&tx.settled);
  syncLoanDir();syncSheetType();renderCatGrid();renderQuickAmounts();renderTemplates();renderImagePicker();
- $("sheetOverlay").classList.add("show");$("sheetOverlay").setAttribute("aria-hidden","false");setTimeout(function(){$("amountInput").focus()},120);
+ $("sheetOverlay").classList.add("show");$("sheetOverlay").setAttribute("aria-hidden","false");setTimeout(function(){try{$("amountInput").focus({preventScroll:true})}catch(e){$("amountInput").focus()}},160);
 }
 function closeSheet(){if(ui.pendingImageId&&ui.pendingImageId!==ui.originalImageId)photoDel(ui.pendingImageId).catch(function(){});$("sheetOverlay").classList.remove("show");$("sheetOverlay").setAttribute("aria-hidden","true");ui.editingId=null;ui.pendingImage=null;ui.pendingImageId=null;ui.originalImageId=null;renderImagePicker()}
 function syncDetails(){$("detailFields").classList.toggle("hidden",!ui.showDetails);$("detailsToggle").classList.toggle("open",!!ui.showDetails);$("detailsToggle").innerHTML=(ui.showDetails?"Hide details":"More details")+" <span>⌄</span>"}
@@ -916,18 +924,34 @@ function isNewerVersion(a,b){var x=normalizeVersion(a),y=normalizeVersion(b),len
 function setUpdateStatus(msg,isError){var el=$("updateStatus");if(!el)return;el.textContent=msg||"";el.style.color=isError?"var(--expense)":"var(--muted)"}
 function getDefaultUpdateUrl(){if(location.protocol==="http:"||location.protocol==="https:")try{return new URL("update.json",location.href).toString()}catch(e){}return DEFAULT_UPDATE_URL}
 function updateCandidates(explicit){var list=[];function add(u){u=String(u||"").trim();if(u&&list.indexOf(u)===-1)list.push(u)}add(explicit);add(getDefaultUpdateUrl());add(DEFAULT_UPDATE_URL);return list}
+function nativeFetchText(url){
+ return new Promise(function(resolve,reject){
+  if(!(window.HisaabNative&&window.HisaabNative.fetchText)){reject(new Error("Native network unavailable"));return}
+  var done=false,timer=setTimeout(function(){if(done)return;done=true;window.__hisaabFetchCallback=null;reject(new Error("Update check timed out"))},25000);
+  window.__hisaabFetchCallback=function(txt){
+   if(done)return;done=true;clearTimeout(timer);
+   var clean=String(txt||"").replace(/^\uFEFF/,"");
+   try{var d=JSON.parse(clean);if(d&&d.__error)throw new Error(d.__error);resolve(clean)}catch(e){reject(e)}
+  };
+  try{window.HisaabNative.fetchText(url)}catch(e){done=true;clearTimeout(timer);window.__hisaabFetchCallback=null;reject(e)}
+ })
+}
+async function fetchUpdateText(url){
+ if(window.HisaabNative&&window.HisaabNative.fetchText)return await nativeFetchText(url);
+ var res=await fetch(url,{cache:"no-store"});if(!res.ok)throw new Error("HTTP "+res.status);return await res.text()
+}
 async function checkForUpdate(manual,autoDownload){
  var input=$("updateUrlInput"),explicit=(input&&input.value.trim())||state.updateUrl;
  if(!explicit){state.updateUrl=getDefaultUpdateUrl();if(input)input.value=state.updateUrl;save()}
  var candidates=updateCandidates(explicit);if(!candidates.length){setUpdateStatus("No update URL set.",true);return null}
  setUpdateStatus(manual?"Checking for updates…":"Auto-checking for updates…");$("downloadUpdateBtn").classList.add("hidden");ui.latestUpdate=null;var lastError=null;
- for(var i=0;i<candidates.length;i++){var url=candidates[i];try{var res=await fetch(url,{cache:"no-store"});if(!res.ok)throw new Error("HTTP "+res.status);var data=await res.json(),latest=String(data.version||data.latest||"").trim(),apkUrl=String(data.apkUrl||data.url||"").trim();if(!latest||!apkUrl)throw new Error("update.json must include version and apkUrl");if(!/^https?:\/\//i.test(apkUrl))apkUrl=new URL(apkUrl,url).toString();var notes=String(data.notes||"").trim();
+ for(var i=0;i<candidates.length;i++){var url=candidates[i];try{var txt=await fetchUpdateText(url),data=JSON.parse(txt.replace(/^\uFEFF/,"")),latest=String(data.version||data.latest||"").trim(),apkUrl=String(data.apkUrl||data.url||"").trim();if(!latest||!apkUrl)throw new Error("update.json must include version and apkUrl");if(!/^https?:\/\//i.test(apkUrl))apkUrl=new URL(apkUrl,url).toString();var notes=String(data.notes||"").trim();
   if(isNewerVersion(latest,APP_VERSION)){ui.latestUpdate={version:latest,apkUrl:apkUrl,notes:notes};$("downloadUpdateBtn").classList.remove("hidden");var msg="Update v"+latest+(notes?" — "+notes:"")+" available.";setUpdateStatus(msg+(autoDownload?" Downloading now…":" Tap Download update."));showToast("Update v"+latest+" found ✦");var key="hisaab.updatePrompted."+latest,seen=false;try{seen=sessionStorage.getItem(key)==="1"}catch(e){}if(autoDownload&&!seen){try{sessionStorage.setItem(key,"1")}catch(e){}setTimeout(function(){downloadUpdate(true)},900)}return ui.latestUpdate}
   setUpdateStatus("You are up to date (v"+APP_VERSION+"). Latest: v"+latest+".");if(manual)showToast("You are up to date.");return null
  }catch(err){lastError=err}}
  setUpdateStatus("Could not check for updates. "+(lastError&&lastError.message?lastError.message:"Check your connection."),!!manual);if(manual)showToast("Update check failed.");return null
 }
-function downloadUpdate(auto){if(!ui.latestUpdate||!ui.latestUpdate.apkUrl){if(!auto)showToast("Check for an update first.");return}setUpdateStatus("Downloading v"+ui.latestUpdate.version+"… Android will ask you to confirm the install.");window.location.href=ui.latestUpdate.apkUrl}
+function downloadUpdate(auto){if(!ui.latestUpdate||!ui.latestUpdate.apkUrl){if(!auto)showToast("Check for an update first.");return}setUpdateStatus("Downloading v"+ui.latestUpdate.version+"… Android will ask you to confirm the install.");if(window.HisaabNative&&window.HisaabNative.downloadApk){try{window.HisaabNative.downloadApk(ui.latestUpdate.apkUrl);showToast("Update downloading to your Downloads ✦");return}catch(e){}}window.location.href=ui.latestUpdate.apkUrl}
 function autoCheckForUpdate(){try{if(!navigator.onLine)return;setTimeout(function(){checkForUpdate(false,true)},1400)}catch(e){}}
 
 document.querySelectorAll(".nav-item[data-page]").forEach(function(b){b.addEventListener("click",function(){setPage(b.dataset.page)})});

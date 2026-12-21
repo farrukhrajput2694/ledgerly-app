@@ -1,4 +1,4 @@
-﻿var CACHE = "hisaab-v2.2";
+﻿var CACHE = "hisaab-v2.3";
 var ASSETS = ["./", "./index.html", "./update.json", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png", "./icon-180.png"];
 
 self.addEventListener("install", function (e) {

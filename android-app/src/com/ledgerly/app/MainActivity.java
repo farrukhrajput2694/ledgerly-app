@@ -22,6 +22,13 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Toast;
 
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+
+import org.json.JSONObject;
+
 public class MainActivity extends Activity {
 
     private static final int FILE_CHOOSER_REQUEST = 1001;
@@ -50,7 +57,7 @@ public class MainActivity extends Activity {
         settings.setAllowFileAccess(true);
         settings.setAllowContentAccess(true);
         settings.setLoadWithOverviewMode(false);
-        settings.setUseWideViewPort(true);
+        settings.setUseWideViewPort(false);
         settings.setSupportZoom(false);
         settings.setBuiltInZoomControls(false);
         settings.setDisplayZoomControls(false);
@@ -61,28 +68,7 @@ public class MainActivity extends Activity {
         web.setDownloadListener(new DownloadListener() {
             @Override
             public void onDownloadStart(String url, String userAgent, String contentDisposition, String mimeType, long contentLength) {
-                try {
-                    DownloadManager.Request request = new DownloadManager.Request(Uri.parse(url));
-                    String fileName = URLUtil.guessFileName(url, contentDisposition, mimeType);
-                    String cookies = CookieManager.getInstance().getCookie(url);
-                    if (cookies != null) request.addRequestHeader("cookie", cookies);
-                    if (userAgent != null) request.addRequestHeader("User-Agent", userAgent);
-                    request.setMimeType(mimeType);
-                    request.setDescription("Downloading Hisaab update");
-                    request.setTitle(fileName);
-                    request.allowScanningByMediaScanner();
-                    request.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
-                    request.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, fileName);
-                    DownloadManager dm = (DownloadManager) getSystemService(Context.DOWNLOAD_SERVICE);
-                    if (dm != null) {
-                        dm.enqueue(request);
-                        Toast.makeText(MainActivity.this, "Downloading update... open it from Downloads when finished.", Toast.LENGTH_LONG).show();
-                    } else {
-                        Toast.makeText(MainActivity.this, "Download manager unavailable.", Toast.LENGTH_LONG).show();
-                    }
-                } catch (Exception e) {
-                    Toast.makeText(MainActivity.this, "Update download failed: " + e.getMessage(), Toast.LENGTH_LONG).show();
-                }
+                startDownload(url, contentDisposition, mimeType);
             }
         });
 
@@ -159,6 +145,34 @@ public class MainActivity extends Activity {
         return super.onKeyDown(keyCode, event);
     }
 
+    private void startDownload(String url, String contentDisposition, String mimeType) {
+        try {
+            if (url == null || !url.startsWith("http")) throw new IllegalArgumentException("Invalid download URL");
+            DownloadManager.Request request = new DownloadManager.Request(Uri.parse(url));
+            String fileName = URLUtil.guessFileName(url, contentDisposition, mimeType);
+            if (fileName == null || fileName.length() == 0) fileName = "Hisaab-update.apk";
+            String cookies = CookieManager.getInstance().getCookie(url);
+            String userAgent = web.getSettings().getUserAgentString();
+            if (cookies != null) request.addRequestHeader("cookie", cookies);
+            if (userAgent != null) request.addRequestHeader("User-Agent", userAgent);
+            request.setMimeType(mimeType == null ? "application/vnd.android.package-archive" : mimeType);
+            request.setDescription("Downloading Hisaab update");
+            request.setTitle(fileName);
+            request.allowScanningByMediaScanner();
+            request.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
+            request.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, fileName);
+            DownloadManager dm = (DownloadManager) getSystemService(Context.DOWNLOAD_SERVICE);
+            if (dm != null) {
+                dm.enqueue(request);
+                Toast.makeText(this, "Downloading update... open it from Downloads when finished.", Toast.LENGTH_LONG).show();
+            } else {
+                Toast.makeText(this, "Download manager unavailable.", Toast.LENGTH_LONG).show();
+            }
+        } catch (Exception e) {
+            Toast.makeText(this, "Update download failed: " + e.getMessage(), Toast.LENGTH_LONG).show();
+        }
+    }
+
     private class JsBridge {
         @JavascriptInterface
         public void setTheme(final String theme) {
@@ -182,6 +196,58 @@ public class MainActivity extends Activity {
                         else flags &= ~View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
                     }
                     decor.setSystemUiVisibility(flags);
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void fetchText(final String url) {
+            new Thread(new Runnable() {
+                @Override
+                public void run() {
+                    String out = "";
+                    HttpURLConnection con = null;
+                    try {
+                        if (url == null || !url.startsWith("http")) throw new IllegalArgumentException("Invalid URL");
+                        con = (HttpURLConnection) new URL(url).openConnection();
+                        con.setInstanceFollowRedirects(true);
+                        con.setConnectTimeout(15000);
+                        con.setReadTimeout(20000);
+                        con.setRequestProperty("User-Agent", "Hisaab/2.3");
+                        int code = con.getResponseCode();
+                        if (code >= 200 && code < 300) {
+                            InputStream is = con.getInputStream();
+                            ByteArrayOutputStream bos = new ByteArrayOutputStream();
+                            byte[] buf = new byte[4096];
+                            int n;
+                            while ((n = is.read(buf)) != -1) bos.write(buf, 0, n);
+                            is.close();
+                            out = new String(bos.toByteArray(), "UTF-8");
+                        } else {
+                            out = "{\"__error\":\"HTTP " + code + "\"}";
+                        }
+                    } catch (Exception e) {
+                        out = "{\"__error\":" + JSONObject.quote(String.valueOf(e.getMessage())) + "}";
+                    } finally {
+                        if (con != null) con.disconnect();
+                    }
+                    final String result = out;
+                    web.post(new Runnable() {
+                        @Override
+                        public void run() {
+                            web.evaluateJavascript("if(window.__hisaabFetchCallback){window.__hisaabFetchCallback(" + JSONObject.quote(result) + ");window.__hisaabFetchCallback=null}", null);
+                        }
+                    });
+                }
+            }).start();
+        }
+
+        @JavascriptInterface
+        public void downloadApk(final String url) {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    startDownload(url, null, "application/vnd.android.package-archive");
                 }
             });
         }
