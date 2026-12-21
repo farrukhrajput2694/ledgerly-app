@@ -1,6 +1,7 @@
 ﻿{
   "version": "1.9",
   "versionCode": 10,
-  "apkUrl": "https://heartfelt-florentine-2fc532.netlify.app/Ledgerly.apk",
+  "apkUrl": "https://github.com/farrukhrajput2694/ledgerly-app/releases/latest/download/Ledgerly.apk",
   "notes": "Encrypted storage, encrypted photos and backups, lock screen, auto-lock, and public-source-ready security documentation."
 }
+

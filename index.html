@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
@@ -333,7 +333,7 @@
         <div class="hi" id="greeting">Good day</div>
         <div class="name">Ledgerly</div>
       </div>
-      <button class="pill-btn" id="themeBtn" aria-label="Toggle theme" title="Toggle theme">◐</button>
+      <button class="pill-btn" id="themeBtn" aria-label="Toggle theme" title="Toggle theme">â—</button>
     </header>
 
     <!-- HOME -->
@@ -346,36 +346,36 @@
             <div class="balance-sub muted-on-hero"><span id="heroMonth">This month</span><span class="dot"></span><span id="heroSaved">0% saved</span></div>
           </div>
           <div style="display:flex; gap:8px; align-items:center;">
-            <button class="month-chip" id="prevMonthBtn" title="Previous month">‹</button>
+            <button class="month-chip" id="prevMonthBtn" title="Previous month">â€¹</button>
             <button class="month-chip" id="heroMonthBtn" title="Current month">This month</button>
-            <button class="month-chip" id="nextMonthBtn" title="Next month">›</button>
+            <button class="month-chip" id="nextMonthBtn" title="Next month">â€º</button>
           </div>
         </div>
         <div class="hero-stats">
           <div class="mini-stat">
-            <div class="row"><div class="mini-ico in">↓</div><div class="label">Income (month)</div></div>
+            <div class="row"><div class="mini-ico in">â†“</div><div class="label">Income (month)</div></div>
             <div class="val" id="heroIncome">$0.00</div>
           </div>
           <div class="mini-stat">
-            <div class="row"><div class="mini-ico out">↑</div><div class="label">Expenses (month)</div></div>
+            <div class="row"><div class="mini-ico out">â†‘</div><div class="label">Expenses (month)</div></div>
             <div class="val" id="heroExpense">$0.00</div>
           </div>
           <div class="mini-stat">
-            <div class="row"><div class="mini-ico" style="background:rgba(108,182,255,.18);color:#9fd0ff;">🤝</div><div class="label">Owed to me</div></div>
+            <div class="row"><div class="mini-ico" style="background:rgba(108,182,255,.18);color:#9fd0ff;">ðŸ¤</div><div class="label">Owed to me</div></div>
             <div class="val" id="heroOwed">$0.00</div>
           </div>
           <div class="mini-stat">
-            <div class="row"><div class="mini-ico" style="background:rgba(242,201,76,.16);color:#f2c94c;">↩</div><div class="label">I owe</div></div>
+            <div class="row"><div class="mini-ico" style="background:rgba(242,201,76,.16);color:#f2c94c;">â†©</div><div class="label">I owe</div></div>
             <div class="val" id="heroIOwe">$0.00</div>
           </div>
         </div>
       </section>
 
       <div class="quick-actions">
-        <button class="action" id="qaAddExpense"><div class="ico red">−</div><div class="txt">Expense</div></button>
+        <button class="action" id="qaAddExpense"><div class="ico red">âˆ’</div><div class="txt">Expense</div></button>
         <button class="action" id="qaAddIncome"><div class="ico green">+</div><div class="txt">Income</div></button>
-        <button class="action" id="qaAddLoan"><div class="ico blue">🤝</div><div class="txt">Loan</div></button>
-        <button class="action" id="qaDebts"><div class="ico gold">👥</div><div class="txt">Debts</div></button>
+        <button class="action" id="qaAddLoan"><div class="ico blue">ðŸ¤</div><div class="txt">Loan</div></button>
+        <button class="action" id="qaDebts"><div class="ico gold">ðŸ‘¥</div><div class="txt">Debts</div></button>
       </div>
 
       <div class="budget-strip card pad" id="budgetStrip"></div>
@@ -413,7 +413,7 @@
         <div class="card pad">
           <div class="search-row">
             <div class="input-wrap">
-              <span class="lead">⌕</span>
+              <span class="lead">âŒ•</span>
               <input class="field-input has-lead" id="searchInput" type="search" placeholder="Search notes or categories" aria-label="Search transactions">
             </div>
             <select class="field-select" id="typeFilter" aria-label="Filter by type" style="width:auto; min-width:120px;">
@@ -466,9 +466,9 @@
         <div class="section-head">
           <h2>Insights</h2>
           <div style="display:flex;gap:6px;align-items:center;">
-            <button class="pill-btn" id="insPrevBtn" style="min-height:36px;padding:0 10px;font-size:12px;">‹</button>
+            <button class="pill-btn" id="insPrevBtn" style="min-height:36px;padding:0 10px;font-size:12px;">â€¹</button>
             <button class="pill-btn" id="insightsMonthBtn" style="min-height:36px;font-size:12px;">This month</button>
-            <button class="pill-btn" id="insNextBtn" style="min-height:36px;padding:0 10px;font-size:12px;">›</button>
+            <button class="pill-btn" id="insNextBtn" style="min-height:36px;padding:0 10px;font-size:12px;">â€º</button>
           </div>
         </div>
         <div class="insight-grid">
@@ -530,26 +530,26 @@
           <div class="setting-group">
             <label class="setting-label" for="currencySelect">Currency</label>
             <select class="field-select" id="currencySelect">
-              <option value="USD">USD — US Dollar ($)</option>
-              <option value="EUR">EUR — Euro (€)</option>
-              <option value="GBP">GBP — British Pound (£)</option>
-              <option value="PKR">PKR — Pakistani Rupee (Rs)</option>
-              <option value="INR">INR — Indian Rupee (₹)</option>
-              <option value="JPY">JPY — Japanese Yen (¥)</option>
-              <option value="CAD">CAD — Canadian Dollar ($)</option>
-              <option value="AUD">AUD — Australian Dollar ($)</option>
-              <option value="NGN">NGN — Nigerian Naira (₦)</option>
-              <option value="PHP">PHP — Philippine Peso (₱)</option>
-              <option value="KES">KES — Kenyan Shilling (KSh)</option>
-              <option value="ZAR">ZAR — South African Rand (R)</option>
-              <option value="AED">AED — UAE Dirham (د.إ)</option>
+              <option value="USD">USD â€” US Dollar ($)</option>
+              <option value="EUR">EUR â€” Euro (â‚¬)</option>
+              <option value="GBP">GBP â€” British Pound (Â£)</option>
+              <option value="PKR">PKR â€” Pakistani Rupee (Rs)</option>
+              <option value="INR">INR â€” Indian Rupee (â‚¹)</option>
+              <option value="JPY">JPY â€” Japanese Yen (Â¥)</option>
+              <option value="CAD">CAD â€” Canadian Dollar ($)</option>
+              <option value="AUD">AUD â€” Australian Dollar ($)</option>
+              <option value="NGN">NGN â€” Nigerian Naira (â‚¦)</option>
+              <option value="PHP">PHP â€” Philippine Peso (â‚±)</option>
+              <option value="KES">KES â€” Kenyan Shilling (KSh)</option>
+              <option value="ZAR">ZAR â€” South African Rand (R)</option>
+              <option value="AED">AED â€” UAE Dirham (Ø¯.Ø¥)</option>
             </select>
             <p class="setting-help">Changes how amounts are displayed. Your numbers stay the same.</p>
           </div>
 
           <div class="setting-group">
             <span class="setting-label">Security</span>
-            <span class="security-badge">🔐 AES-256 encrypted</span>
+            <span class="security-badge">ðŸ” AES-256 encrypted</span>
             <p class="setting-help" id="securityNote">Transactions, budgets, photos, and backups are encrypted with your passphrase.</p>
             <div class="btn-row" style="margin-top:10px;">
               <button class="btn btn-secondary" id="lockNowBtn">Lock now</button>
@@ -577,7 +577,7 @@
             </div>
             <p class="setting-help" id="versionNote"></p>
             <p class="setting-help" id="updateStatus"></p>
-            <p class="setting-help">How it works: host <code>Ledgerly.apk</code> and <code>update.json</code> at the same URL, paste the JSON URL here, then tap Check for update. Android will still ask you to confirm installation (sideloaded apps can’t silently self-update).</p>
+            <p class="setting-help">How it works: host <code>Ledgerly.apk</code> and <code>update.json</code> at the same URL, paste the JSON URL here, then tap Check for update. Android will still ask you to confirm installation (sideloaded apps canâ€™t silently self-update).</p>
           </div>
 
           <div class="setting-group">
@@ -601,12 +601,12 @@
   <!-- Bottom nav -->
   <nav class="bottom-nav" aria-label="Main navigation">
     <div class="nav-inner">
-      <button class="nav-item active" data-page="home" aria-label="Home"><span class="ni">⌂</span><span>Home</span></button>
-      <button class="nav-item" data-page="history" aria-label="History"><span class="ni">☰</span><span>History</span></button>
-      <button class="nav-item" data-page="debts" aria-label="Debts"><span class="ni">🤝</span><span>Debts</span></button>
+      <button class="nav-item active" data-page="home" aria-label="Home"><span class="ni">âŒ‚</span><span>Home</span></button>
+      <button class="nav-item" data-page="history" aria-label="History"><span class="ni">â˜°</span><span>History</span></button>
+      <button class="nav-item" data-page="debts" aria-label="Debts"><span class="ni">ðŸ¤</span><span>Debts</span></button>
       <div class="nav-add-wrap"><button class="nav-add" id="addBtn" aria-label="Add transaction">+</button></div>
-      <button class="nav-item" data-page="insights" aria-label="Insights"><span class="ni">◔</span><span>Insights</span></button>
-      <button class="nav-item" data-page="settings" aria-label="Settings"><span class="ni">⚙</span><span>Settings</span></button>
+      <button class="nav-item" data-page="insights" aria-label="Insights"><span class="ni">â—”</span><span>Insights</span></button>
+      <button class="nav-item" data-page="settings" aria-label="Settings"><span class="ni">âš™</span><span>Settings</span></button>
     </div>
   </nav>
 
@@ -616,7 +616,7 @@
       <div class="sheet-handle"></div>
       <div class="sheet-head">
         <h2 id="sheetTitle">Add transaction</h2>
-        <button class="close-btn" id="closeSheet" aria-label="Close">✕</button>
+        <button class="close-btn" id="closeSheet" aria-label="Close">âœ•</button>
       </div>
 
       <div class="seg" id="typeSeg">
@@ -644,12 +644,12 @@
         <label class="field-label">Category</label>
         <div class="cat-grid" id="catGrid"></div>
 
-        <button type="button" class="details-toggle" id="detailsToggle">More details <span>▾</span></button>
+        <button type="button" class="details-toggle" id="detailsToggle">More details <span>â–¾</span></button>
         <div id="detailFields" class="hidden">
           <label class="field-label">Photo (optional)</label>
           <div class="image-picker">
             <button type="button" class="img-thumb-btn" id="imgPickBtn" aria-label="Add photo">
-              <span class="cam" id="imgPickIcon">📷</span>
+              <span class="cam" id="imgPickIcon">ðŸ“·</span>
               <span id="imgPickText">Add photo</span>
             </button>
             <input type="file" id="imgInputGallery" accept="image/*" class="hidden">
@@ -708,7 +708,7 @@
   <!-- Lock screen -->
   <div class="lock-overlay hidden" id="lockOverlay" aria-hidden="true">
     <div class="lock-card" role="dialog" aria-modal="true" aria-labelledby="lockTitle">
-      <div class="lock-logo">🔐</div>
+      <div class="lock-logo">ðŸ”</div>
       <h2 id="lockTitle">Unlock Ledgerly</h2>
       <p id="lockHelp">Your data is encrypted on this device. Enter your passphrase to open it.</p>
       <form id="lockForm" autocomplete="off">
@@ -729,7 +729,7 @@
       <div class="sheet-handle"></div>
       <div class="sheet-head">
         <h2 id="budgetTitle">Monthly budgets</h2>
-        <button class="close-btn" id="budgetClose" aria-label="Close">✕</button>
+        <button class="close-btn" id="budgetClose" aria-label="Close">âœ•</button>
       </div>
       <label class="field-label" for="monthlyBudgetInput">Overall monthly budget</label>
       <input class="field-input" id="monthlyBudgetInput" type="number" min="0" step="0.01" inputmode="decimal" placeholder="e.g. 50000">
@@ -743,7 +743,7 @@
   </div>
 
   <div class="viewer" id="imgViewer" aria-hidden="true">
-    <button class="viewer-close" id="viewerClose" aria-label="Close image">✕</button>
+    <button class="viewer-close" id="viewerClose" aria-label="Close image">âœ•</button>
     <img id="viewerImg" alt="Transaction photo">
   </div>
 
@@ -763,22 +763,22 @@
   var saveQueue = Promise.resolve();
   var lastActivity = Date.now();
   var APP_VERSION = "1.9";
-  var DEFAULT_UPDATE_URL = "https://heartfelt-florentine-2fc532.netlify.app/update.json";
+  var DEFAULT_UPDATE_URL = "https://github.com/farrukhrajput2694/ledgerly-app/releases/latest/download/update.json";
   var CATS = {
     expense: [
-      ["Food", "🍔"], ["Transport", "🚗"], ["Shopping", "🛍️"], ["Bills", "🧾"],
-      ["Home", "🏠"], ["Health", "💊"], ["Fun", "🎬"], ["Education", "📚"], ["Other", "✨"]
+      ["Food", "ðŸ”"], ["Transport", "ðŸš—"], ["Shopping", "ðŸ›ï¸"], ["Bills", "ðŸ§¾"],
+      ["Home", "ðŸ "], ["Health", "ðŸ’Š"], ["Fun", "ðŸŽ¬"], ["Education", "ðŸ“š"], ["Other", "âœ¨"]
     ],
     income: [
-      ["Salary", "💼"], ["Freelance", "💻"], ["Business", "🏢"], ["Gift", "🎁"],
-      ["Invest", "📈"], ["Refund", "↩️"], ["Other", "✨"]
+      ["Salary", "ðŸ’¼"], ["Freelance", "ðŸ’»"], ["Business", "ðŸ¢"], ["Gift", "ðŸŽ"],
+      ["Invest", "ðŸ“ˆ"], ["Refund", "â†©ï¸"], ["Other", "âœ¨"]
     ],
     loan: [
-      ["Lent", "🤝"], ["Borrowed", "📥"], ["Repayment", "💸"], ["Returned", "✅"], ["Other", "✨"]
+      ["Lent", "ðŸ¤"], ["Borrowed", "ðŸ“¥"], ["Repayment", "ðŸ’¸"], ["Returned", "âœ…"], ["Other", "âœ¨"]
     ]
   };
   var COLORS = ["#7ee787","#6cb6ff","#f2c94c","#ff7b72","#c39bff","#5eddd4","#ffb86b","#9ad0ff","#b7c7dd"];
-  var SYMBOLS = { USD:"$", EUR:"€", GBP:"£", PKR:"Rs", INR:"₹", JPY:"¥", CAD:"$", AUD:"$", NGN:"₦", PHP:"₱", KES:"KSh", ZAR:"R", AED:"د.إ" };
+  var SYMBOLS = { USD:"$", EUR:"â‚¬", GBP:"Â£", PKR:"Rs", INR:"â‚¹", JPY:"Â¥", CAD:"$", AUD:"$", NGN:"â‚¦", PHP:"â‚±", KES:"KSh", ZAR:"R", AED:"Ø¯.Ø¥" };
 
   function normalizeTx(t) {
     if (!t || typeof t !== "object") return null;
@@ -1021,7 +1021,7 @@
     catch (e) { return sym() + Number(n).toFixed(2); }
   }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]; }); }
-  function catEmoji(name, type) { var cats = CATS[type] || CATS.expense; var f = cats.find(function (c) { return c[0] === name; }); return f ? f[1] : "✨"; }
+  function catEmoji(name, type) { var cats = CATS[type] || CATS.expense; var f = cats.find(function (c) { return c[0] === name; }); return f ? f[1] : "âœ¨"; }
   function fmtDate(s) { var p = s.split("-"); var d = new Date(+p[0], +p[1]-1, +p[2]); var now = new Date(); return d.toLocaleDateString(undefined, { weekday:"short", month:"short", day:"numeric", year: d.getFullYear() === now.getFullYear() ? undefined : "numeric" }); }
   function relDay(s) {
     var t = today();
@@ -1214,11 +1214,11 @@
   function txRow(t, showDelete) {
     var isLoan = t.type === "loan";
     var loanDir = t.loanDir === "borrowed" ? "borrowed" : "lent";
-    var sign = t.type === "income" ? "+" : (isLoan ? (loanDir === "borrowed" ? "+" : "−") : "−");
+    var sign = t.type === "income" ? "+" : (isLoan ? (loanDir === "borrowed" ? "+" : "âˆ’") : "âˆ’");
     var note = t.note ? esc(t.note) : (isLoan ? esc(t.person || t.debt || "Loan") : esc(t.category));
     var status = isLoan ? (t.settled ? "Settled" : (t.dueDate && t.dueDate < today() ? "Overdue" : "Open")) : "";
-    var loanTag = isLoan ? ((loanDir === "borrowed" ? "Borrowed from " : "Lent to ") + esc(t.person || t.debt || "someone") + " · " + status + (t.dueDate ? " · due " + esc(t.dueDate) : "")) : "";
-    var meta = esc(t.category) + " · " + esc(relDay(t.date)) + (loanTag ? " · 🤝 " + loanTag : "") + (hasPhoto(t) ? " · 📷" : "");
+    var loanTag = isLoan ? ((loanDir === "borrowed" ? "Borrowed from " : "Lent to ") + esc(t.person || t.debt || "someone") + " Â· " + status + (t.dueDate ? " Â· due " + esc(t.dueDate) : "")) : "";
+    var meta = esc(t.category) + " Â· " + esc(relDay(t.date)) + (loanTag ? " Â· ðŸ¤ " + loanTag : "") + (hasPhoto(t) ? " Â· ðŸ“·" : "");
     var thumb = hasPhoto(t) ? '<img class="tx-thumb" data-viewimg="' + esc(t.id) + '" data-photo="' + esc(t.id) + '" alt="Receipt photo">' : '';
     var amtClass = t.type === "income" ? "in" : (isLoan ? (loanDir === "borrowed" ? "in" : "loan") : "out");
     return '<div class="tx ' + (hasPhoto(t) ? "has-thumb" : "") + '" data-id="' + esc(t.id) + '">' +
@@ -1226,14 +1226,14 @@
       '<div class="tx-body"><div class="tx-title">' + note + '</div><div class="tx-meta">' + meta + '</div></div>' +
       thumb +
       '<div class="tx-right"><div class="tx-amt ' + amtClass + '">' + sign + money(Number(t.amount)) + '</div></div>' +
-      (showDelete ? '<button class="tx-del" data-del="' + esc(t.id) + '" aria-label="Delete">✕</button>' : '') +
+      (showDelete ? '<button class="tx-del" data-del="' + esc(t.id) + '" aria-label="Delete">âœ•</button>' : '') +
     '</div>';
   }
 
   function renderHomeList() {
     var items = byDateDesc(state.transactions).slice(0, 6);
     if (!items.length) {
-      $("homeTxList").innerHTML = '<div class="empty"><div class="art">💸</div><h3>No transactions yet</h3><p>Add your first expense or income. It only takes a second.</p><div class="btn-row" style="justify-content:center;margin-top:14px;"><button class="btn btn-primary" data-quickadd="expense">Add expense</button><button class="btn btn-secondary" data-quickadd="income">Add income</button></div></div>';
+      $("homeTxList").innerHTML = '<div class="empty"><div class="art">ðŸ’¸</div><h3>No transactions yet</h3><p>Add your first expense or income. It only takes a second.</p><div class="btn-row" style="justify-content:center;margin-top:14px;"><button class="btn btn-primary" data-quickadd="expense">Add expense</button><button class="btn btn-secondary" data-quickadd="income">Add income</button></div></div>';
       return;
     }
     $("homeTxList").innerHTML = items.map(function (t) { return txRow(t, false); }).join("");
@@ -1247,7 +1247,7 @@
     var rows = Object.keys(totals).map(function (k) { return { cat: k, amount: totals[k] }; }).sort(function (a,b) { return b.amount - a.amount; });
     var total = rows.reduce(function (a,r) { return a + r.amount; }, 0);
     var el = $(targetId);
-    if (!rows.length) { el.innerHTML = '<div class="empty" style="padding:18px 6px;"><div class="art">📊</div><h3>No spending yet</h3><p>Your category breakdown will appear here.</p><button class="btn btn-secondary" data-open-budget style="margin-top:12px;">Set budgets</button></div>'; return; }
+    if (!rows.length) { el.innerHTML = '<div class="empty" style="padding:18px 6px;"><div class="art">ðŸ“Š</div><h3>No spending yet</h3><p>Your category breakdown will appear here.</p><button class="btn btn-secondary" data-open-budget style="margin-top:12px;">Set budgets</button></div>'; return; }
     var shown = limit ? rows.slice(0, limit) : rows;
     el.innerHTML = shown.map(function (r, i) {
       var pct = total ? (r.amount / total) * 100 : 0;
@@ -1255,7 +1255,7 @@
       var barPct = budget > 0 ? Math.min(100, (r.amount / budget) * 100) : pct;
       var over = budget > 0 && r.amount > budget;
       var color = over ? "var(--expense)" : COLORS[i % COLORS.length];
-      var nums = budget > 0 ? money(r.amount) + " / " + money(budget) : money(r.amount) + " · " + Math.round(pct) + "%";
+      var nums = budget > 0 ? money(r.amount) + " / " + money(budget) : money(r.amount) + " Â· " + Math.round(pct) + "%";
       return '<div class="bar-row">' +
         '<div class="bar-top"><span>' + catEmoji(r.cat, "expense") + '</span><span class="name">' + esc(r.cat) + '</span>' +
         '<span class="nums">' + esc(nums) + '</span>' +
@@ -1299,7 +1299,7 @@
     var items = currentHistoryList();
     $("historyCount").textContent = items.length + (items.length === 1 ? " entry" : " entries");
     if (!items.length) {
-      $("historyTxList").innerHTML = '<div class="empty"><div class="art">🔎</div><h3>No matching transactions</h3><p>Try a different month, filter, or search.</p><button class="btn btn-primary" data-quickadd="expense" style="margin-top:12px;">Add expense</button></div>';
+      $("historyTxList").innerHTML = '<div class="empty"><div class="art">ðŸ”Ž</div><h3>No matching transactions</h3><p>Try a different month, filter, or search.</p><button class="btn btn-primary" data-quickadd="expense" style="margin-top:12px;">Add expense</button></div>';
       return;
     }
     var html = "", last = "";
@@ -1313,10 +1313,10 @@
 
   function debtRow(t) {
     var isBorrowed = t.loanDir === "borrowed";
-    var sign = isBorrowed ? "+" : "−";
+    var sign = isBorrowed ? "+" : "âˆ’";
     var name = esc(t.person || t.debt || "Someone");
     var status = t.settled ? '<span class="badge">Settled</span>' : (t.dueDate && t.dueDate < today() ? '<span class="badge overdue">Overdue</span>' : '<span class="badge open">Open</span>');
-    var meta = (isBorrowed ? "Borrowed from " : "Lent to ") + name + " · " + esc(relDay(t.date)) + (t.dueDate ? " · due " + esc(t.dueDate) : "") + " · " + status;
+    var meta = (isBorrowed ? "Borrowed from " : "Lent to ") + name + " Â· " + esc(relDay(t.date)) + (t.dueDate ? " Â· due " + esc(t.dueDate) : "") + " Â· " + status;
     var actions = t.settled
       ? '<button data-unsettle="' + esc(t.id) + '">Reopen</button>'
       : '<button class="repay" data-repay="' + esc(t.id) + '">Repay</button><button data-settle="' + esc(t.id) + '">Settle</button>';
@@ -1326,7 +1326,7 @@
       (hasPhoto(t) ? '<img class="tx-thumb" data-viewimg="' + esc(t.id) + '" data-photo="' + esc(t.id) + '" alt="Receipt photo">' : '') +
       '<div class="tx-right"><div class="tx-amt ' + (isBorrowed ? "in" : "loan") + '">' + sign + money(Number(t.amount)) + '</div></div>' +
       '<div class="debt-row-actions">' + actions + '</div>' +
-      '<button class="tx-del" data-del="' + esc(t.id) + '" aria-label="Delete">✕</button>' +
+      '<button class="tx-del" data-del="' + esc(t.id) + '" aria-label="Delete">âœ•</button>' +
     '</div>';
   }
   function renderDebts() {
@@ -1358,14 +1358,14 @@
       ? 'Filtering: <strong>' + esc(ui.debtPerson) + '</strong> <button class="link-btn" data-clearperson="1">Clear</button>'
       : 'Tap a person to filter';
     if (!names.length) {
-      $("debtPeople").innerHTML = '<div class="empty" style="padding:18px 6px;"><div class="art">🤝</div><h3>No open loans</h3><p>Add a loan to track who owes what.</p><button class="btn btn-primary" data-quickadd="loan" style="margin-top:12px;">Add loan</button></div>';
+      $("debtPeople").innerHTML = '<div class="empty" style="padding:18px 6px;"><div class="art">ðŸ¤</div><h3>No open loans</h3><p>Add a loan to track who owes what.</p><button class="btn btn-primary" data-quickadd="loan" style="margin-top:12px;">Add loan</button></div>';
     } else {
       $("debtPeople").innerHTML = names.map(function (name) {
         var g = groups[name];
         var net = g.lent - g.borrowed;
         return '<div class="person-row" data-person="' + esc(name) + '">' +
           '<div class="person-avatar">' + esc(name.slice(0, 1).toUpperCase()) + '</div>' +
-          '<div class="person-body"><div class="person-name">' + esc(name) + '</div><div class="person-meta">' + g.count + ' open · ' + (g.overdue ? g.overdue + ' overdue · ' : '') + 'lent ' + money(g.lent) + ' / owe ' + money(g.borrowed) + '</div></div>' +
+          '<div class="person-body"><div class="person-name">' + esc(name) + '</div><div class="person-meta">' + g.count + ' open Â· ' + (g.overdue ? g.overdue + ' overdue Â· ' : '') + 'lent ' + money(g.lent) + ' / owe ' + money(g.borrowed) + '</div></div>' +
           '<div class="person-amount" style="color:' + (net >= 0 ? 'var(--blue)' : '#f2c94c') + '">' + money(net) + '</div>' +
         '</div>';
       }).join("");
@@ -1381,7 +1381,7 @@
     list = byDateDesc(list);
     $("debtCount").textContent = list.length + (list.length === 1 ? " loan" : " loans");
     if (!list.length) {
-      $("debtTxList").innerHTML = '<div class="empty" style="padding:20px 6px;"><div class="art">📭</div><h3>Nothing here</h3><p>Try another tab or add a new loan.</p></div>';
+      $("debtTxList").innerHTML = '<div class="empty" style="padding:20px 6px;"><div class="art">ðŸ“­</div><h3>Nothing here</h3><p>Try another tab or add a new loan.</p></div>';
       return;
     }
     $("debtTxList").innerHTML = list.map(debtRow).join("");
@@ -1422,7 +1422,7 @@
     $("insSavedNote").textContent = income > 0 ? Math.round((saved / income) * 100) + "% savings rate" : "Income minus expenses";
     $("insOwedNote").textContent = "Open loans (all-time)";
     $("insIOweNote").textContent = "Open loans (all-time)";
-    $("insLoanNetNote").textContent = stats.overdue + " overdue · " + stats.settled + " settled";
+    $("insLoanNetNote").textContent = stats.overdue + " overdue Â· " + stats.settled + " settled";
     renderBreakdown("insightsBreakdown", ui.month, 0);
 
     var biggest = monthTx.filter(function (t) { return t.type === "expense"; }).sort(function (a,b) { return Number(b.amount) - Number(a.amount); })[0];
@@ -1431,7 +1431,7 @@
       '<div class="summary-item"><span class="lbl">Daily average spend</span><span class="val">' + esc(money(dailyAvg)) + '</span></div>' +
       '<div class="summary-item"><span class="lbl">Budget remaining</span><span class="val" style="color:' + (remaining >= 0 ? 'var(--income)' : 'var(--expense)') + '">' + (budget ? esc(money(remaining)) : "Not set") + '</span></div>' +
       '<div class="summary-item"><span class="lbl">Transactions this month</span><span class="val">' + monthTx.length + '</span></div>' +
-      '<div class="summary-item"><span class="lbl">Biggest expense</span><span class="val">' + (biggest ? esc(money(Number(biggest.amount))) + ' · ' + esc(biggest.category) : "—") + '</span></div>' +
+      '<div class="summary-item"><span class="lbl">Biggest expense</span><span class="val">' + (biggest ? esc(money(Number(biggest.amount))) + ' Â· ' + esc(biggest.category) : "â€”") + '</span></div>' +
       '<div class="summary-item"><span class="lbl">All-time net cash</span><span class="val" style="color:' + (netCash(state.transactions) >= 0 ? 'var(--income)' : 'var(--expense)') + '">' + esc(money(netCash(state.transactions))) + '</span></div>' +
       '<div class="summary-item"><span class="lbl">Open loan position</span><span class="val" style="color:var(--blue)">' + esc(money(stats.net)) + '</span></div>';
   }
@@ -1503,7 +1503,7 @@
         if (isNewerVersion(latest, APP_VERSION)) {
           ui.latestUpdate = { version: latest, apkUrl: apkUrl, notes: notes };
           $("downloadUpdateBtn").classList.remove("hidden");
-          setUpdateStatus("Update available: v" + latest + (notes ? " — " + notes : "") + ". Tap Download update.");
+          setUpdateStatus("Update available: v" + latest + (notes ? " â€” " + notes : "") + ". Tap Download update.");
           if (manual) showToast("Update available: v" + latest);
         } else {
           setUpdateStatus("You're up to date (v" + APP_VERSION + "). Latest: v" + latest + ".");
@@ -1529,7 +1529,7 @@
     var photoNote = dbReady ? " Photos are stored separately so backups stay small." : " Photos are stored with your data on this device.";
     $("storageNote").textContent = count + " transaction" + (count === 1 ? "" : "s") + " stored locally on this device." + photoNote;
     var vn = $("versionNote");
-    if (vn) vn.textContent = "App version: " + APP_VERSION + " · Currency: " + state.currency + ".";
+    if (vn) vn.textContent = "App version: " + APP_VERSION + " Â· Currency: " + state.currency + ".";
     var sn = $("securityNote");
     if (sn) sn.textContent = unlocked
       ? "Unlocked. Transactions, budgets, and photos are encrypted with AES-256 using your passphrase. JSON backups are encrypted too. CSV exports are plain text."
@@ -1550,10 +1550,10 @@
     var pct = Math.min(100, (spent / budget) * 100);
     var left = budget - spent;
     var color = left < 0 ? "var(--expense)" : (pct > 80 ? "var(--warn)" : "var(--accent)");
-    el.innerHTML = '<div class="top"><div><div class="cap">Monthly budget · ' + esc(shortMonth(ui.month)) + '</div><div class="big">' + money(spent) + '</div></div>' +
+    el.innerHTML = '<div class="top"><div><div class="cap">Monthly budget Â· ' + esc(shortMonth(ui.month)) + '</div><div class="big">' + money(spent) + '</div></div>' +
       '<button class="btn btn-secondary" data-open-budget="1">Edit</button></div>' +
       '<div class="track"><div class="fill" style="width:' + pct.toFixed(1) + '%;background:' + color + '"></div></div>' +
-      '<div class="cap">' + (left >= 0 ? money(left) + ' left' : money(Math.abs(left)) + ' over budget') + ' · ' + money(budget) + ' limit</div>';
+      '<div class="cap">' + (left >= 0 ? money(left) + ' left' : money(Math.abs(left)) + ' over budget') + ' Â· ' + money(budget) + ' limit</div>';
   }
 
   function renderAll() {
@@ -1609,7 +1609,7 @@
   function syncDetails() {
     $("detailFields").classList.toggle("hidden", !ui.showDetails);
     $("detailsToggle").classList.toggle("open", !!ui.showDetails);
-    $("detailsToggle").innerHTML = (ui.showDetails ? "Hide details" : "More details") + " <span>▾</span>";
+    $("detailsToggle").innerHTML = (ui.showDetails ? "Hide details" : "More details") + " <span>â–¾</span>";
   }
   function syncLoanDir() {
     Array.prototype.forEach.call($("loanDirSeg").querySelectorAll("button"), function (b) {
@@ -1653,7 +1653,7 @@
       help.textContent = "Photo attached. Tap it to replace.";
     } else if (ui.pendingImageId) {
       btn.classList.add("has-img");
-      btn.innerHTML = '<span class="cam">📷</span><span>Loading…</span>';
+      btn.innerHTML = '<span class="cam">ðŸ“·</span><span>Loadingâ€¦</span>';
       remove.classList.remove("hidden");
       help.textContent = "Photo attached. Stored safely on this device.";
       photoGet(ui.pendingImageId).then(function (data) {
@@ -1663,7 +1663,7 @@
       }).catch(function () {});
     } else {
       btn.classList.remove("has-img");
-      btn.innerHTML = '<span class="cam" id="imgPickIcon">📷</span><span id="imgPickText">Add photo</span>';
+      btn.innerHTML = '<span class="cam" id="imgPickIcon">ðŸ“·</span><span id="imgPickText">Add photo</span>';
       remove.classList.add("hidden");
       help.textContent = "Attach a receipt or photo. Stored safely on this device.";
     }
@@ -2088,3 +2088,4 @@
 </script>
 </body>
 </html>
+
