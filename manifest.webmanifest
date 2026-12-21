@@ -1,13 +1,13 @@
-{
-  "name": "Ledgerly — Expense & Income Tracker",
-  "short_name": "Ledgerly",
-  "description": "A fast, offline expense and income tracker.",
+﻿{
+  "name": "Hisaab — Money Tracker",
+  "short_name": "Hisaab",
+  "description": "A fast, private, encrypted money tracker for expenses, income, and loans.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#0b0d12",
-  "theme_color": "#0b0d12",
+  "background_color": "#0c3b35",
+  "theme_color": "#0c3b35",
   "icons": [
     { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
     { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },

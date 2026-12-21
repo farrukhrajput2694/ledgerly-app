@@ -1,24 +1,31 @@
-﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Hisaab icon">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#121821"/>
-      <stop offset="100%" stop-color="#080c10"/>
+      <stop offset="0%" stop-color="#1a7f6b"/>
+      <stop offset="100%" stop-color="#0d3b36"/>
     </linearGradient>
-    <linearGradient id="card" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#7EE787"/>
-      <stop offset="100%" stop-color="#48C978"/>
+    <linearGradient id="coin" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f7e7a1"/>
+      <stop offset="100%" stop-color="#d4b44a"/>
     </linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#000" flood-opacity="0.28"/>
+    </filter>
   </defs>
-  <rect width="512" height="512" rx="0" fill="url(#bg)"/>
-  <rect x="62" y="62" width="388" height="388" rx="102" fill="url(#card)"/>
-  <rect x="62.5" y="62.5" width="387" height="387" rx="101.5" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="2"/>
-  <!-- L mark -->
-  <rect x="158" y="145" width="44" height="222" rx="22" fill="#072112"/>
-  <rect x="158" y="323" width="154" height="44" rx="22" fill="#072112"/>
-  <!-- Trend arrow -->
-  <path d="M286 236 L352 154" stroke="#072112" stroke-width="28" stroke-linecap="round"/>
-  <path d="M308 154 L352 154 L352 198" stroke="#072112" stroke-width="28" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-  <!-- dots -->
-  <circle cx="322" cy="322" r="14" fill="rgba(7,33,18,.35)"/>
-  <circle cx="364" cy="322" r="14" fill="rgba(7,33,18,.35)"/>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <circle cx="392" cy="120" r="120" fill="#ffffff" opacity="0.05"/>
+  <circle cx="92" cy="430" r="140" fill="#000000" opacity="0.08"/>
+  <g filter="url(#shadow)">
+    <rect x="118" y="122" width="276" height="284" rx="44" fill="#f7f4ea"/>
+    <rect x="118" y="122" width="276" height="84" rx="44" fill="#163f3a"/>
+    <rect x="118" y="170" width="276" height="36" fill="#163f3a"/>
+    <circle cx="352" cy="272" r="56" fill="url(#coin)"/>
+    <circle cx="352" cy="272" r="42" fill="none" stroke="#8a6a12" stroke-width="5" opacity="0.55"/>
+    <path d="M338 252h28M338 268h28M344 252c10 0 18 7 18 16 0 10-8 18-18 18h-6l28 28" fill="none" stroke="#6f5310" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="156" y="236" width="118" height="14" rx="7" fill="#cdd8d2"/>
+    <rect x="156" y="272" width="96" height="14" rx="7" fill="#d9e2dd"/>
+    <rect x="156" y="308" width="132" height="14" rx="7" fill="#cdd8d2"/>
+    <rect x="156" y="344" width="84" height="14" rx="7" fill="#d9e2dd"/>
+  </g>
+  <text x="256" y="176" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="54" font-weight="700" fill="#f2e9c8" letter-spacing="2">HISAAB</text>
 </svg>

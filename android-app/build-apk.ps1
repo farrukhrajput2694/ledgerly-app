@@ -1,4 +1,4 @@
-$ErrorActionPreference = 'Stop'
+﻿$ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Drawing
 Add-Type -AssemblyName System.IO.Compression
 Add-Type -AssemblyName System.IO.Compression.FileSystem
@@ -81,10 +81,10 @@ Write-Host 'Compiling resources...'
 if ($LASTEXITCODE -ne 0) { throw 'aapt2 compile failed' }
 
 Write-Host 'Linking resources and manifest...'
-$versionCode = 10
-if ($env:LEDGERLY_VERSION_CODE -match '^\d+$') { $versionCode = [int]$env:LEDGERLY_VERSION_CODE }
-$versionName = '1.9'
-if ($env:LEDGERLY_VERSION_NAME) { $versionName = $env:LEDGERLY_VERSION_NAME }
+$versionCode = 11
+if ($env:HISAAB_VERSION_CODE -match '^\d+$') { $versionCode = [int]$env:HISAAB_VERSION_CODE }
+$versionName = '2.0'
+if ($env:HISAAB_VERSION_NAME) { $versionName = $env:HISAAB_VERSION_NAME }
 $baseApk = Join-Path $work 'app-base.apk'
 & $aapt2 link -o $baseApk -I $platform --manifest (Join-Path $project 'AndroidManifest.xml') -R (Join-Path $work 'compiled.flata') --java (Join-Path $work 'gen') --auto-add-overlay --min-sdk-version 21 --target-sdk-version 34 --version-code $versionCode --version-name $versionName
 if ($LASTEXITCODE -ne 0) { throw 'aapt2 link failed' }
@@ -140,3 +140,4 @@ if ($LASTEXITCODE -ne 0) { throw 'apksigner failed' }
 Write-Host ""
 Write-Host "APK ready: $out"
 Get-Item $out | Select-Object FullName, Length
+

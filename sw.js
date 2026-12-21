@@ -1,4 +1,4 @@
-var CACHE = "ledgerly-v1";
+﻿var CACHE = "ledgerly-v1";
 var ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png", "./icon-180.png"];
 
 self.addEventListener("install", function (e) {
@@ -31,3 +31,4 @@ self.addEventListener("fetch", function (e) {
     });
   }));
 });
+

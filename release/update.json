@@ -1,7 +1,6 @@
 ﻿{
-  "version": "1.9",
-  "versionCode": 10,
+  "version": "2.0",
+  "versionCode": 11,
   "apkUrl": "https://github.com/farrukhrajput2694/ledgerly-app/releases/latest/download/Ledgerly.apk",
-  "notes": "Encrypted storage, encrypted photos and backups, lock screen, auto-lock, and public-source-ready security documentation."
+  "notes": "Hisaab rebrand, new logo, and automatic update check/download on app open (Android still confirms install)."
 }
-
