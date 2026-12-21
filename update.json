@@ -1,6 +1,6 @@
 ﻿{
-  "version": "2.1",
-  "versionCode": 12,
+  "version": "2.2",
+  "versionCode": 13,
   "apkUrl": "https://github.com/farrukhrajput2694/ledgerly-app/releases/latest/download/Ledgerly.apk",
-  "notes": "Big v2.1 upgrade: fresh visual redesign, levels/badges/streaks, insights and forecasts, quick-add templates and faster PKR entry."
+  "notes": "Native-feel upgrade: black + electric mint theme, bigger text and taps, no scroll bounce, theme-matched Android status/nav bars and stronger layered cards."
 }

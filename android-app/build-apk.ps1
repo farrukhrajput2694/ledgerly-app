@@ -81,9 +81,9 @@ Write-Host 'Compiling resources...'
 if ($LASTEXITCODE -ne 0) { throw 'aapt2 compile failed' }
 
 Write-Host 'Linking resources and manifest...'
-$versionCode = 12
+$versionCode = 13
 if ($env:HISAAB_VERSION_CODE -match '^\d+$') { $versionCode = [int]$env:HISAAB_VERSION_CODE }
-$versionName = '2.1'
+$versionName = '2.2'
 if ($env:HISAAB_VERSION_NAME) { $versionName = $env:HISAAB_VERSION_NAME }
 $baseApk = Join-Path $work 'app-base.apk'
 & $aapt2 link -o $baseApk -I $platform --manifest (Join-Path $project 'AndroidManifest.xml') -R (Join-Path $work 'compiled.flata') --java (Join-Path $work 'gen') --auto-add-overlay --min-sdk-version 21 --target-sdk-version 34 --version-code $versionCode --version-name $versionName

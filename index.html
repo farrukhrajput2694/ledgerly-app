@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0a1f1c">
+<meta name="theme-color" content="#050607">
 <meta name="color-scheme" content="dark light">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -325,6 +325,78 @@ html[data-theme="light"] .bottom-nav{background:rgba(241,247,244,.92)}
 .confetti i{position:absolute;top:-20px;width:8px;height:14px;border-radius:2px;opacity:.9;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg);opacity:0}}
 @media(max-width:420px){.cat-grid{grid-template-columns:repeat(2,1fr)}.form-grid{grid-template-columns:1fr}.form-grid .full{grid-column:auto}.hero{padding:16px}.quick-actions{gap:7px}.action{padding:11px 4px}}
+
+/* v2.2 — native black + electric mint */
+html,body{overscroll-behavior:none;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+:root{
+  --bg:#050607;--bg-2:#090c0d;--panel:#0d1214;--panel-2:#11191b;--panel-3:#192326;
+  --line:rgba(57,255,176,.13);--line-2:rgba(57,255,176,.28);
+  --text:#f4fff9;--muted:#9bb3aa;--muted-2:#6f877e;
+  --accent:#39ffb0;--accent-2:#9dffd8;--accent-ink:#00120a;--accent-soft:rgba(57,255,176,.12);
+  --income:#39ffb0;--income-soft:rgba(57,255,176,.12);
+  --expense:#ff5c7a;--expense-soft:rgba(255,92,122,.13);
+  --blue:#5cd6ff;--blue-soft:rgba(92,214,255,.13);
+  --gold:#ffd166;--gold-soft:rgba(255,209,102,.14);
+  --purple:#b692ff;--purple-soft:rgba(182,146,255,.13);
+  --shadow:0 22px 54px rgba(0,0,0,.72);
+  --glow:inset 0 1px 0 rgba(255,255,255,.05),0 0 0 1px rgba(57,255,176,.07),0 12px 30px rgba(0,0,0,.48);
+}
+html[data-theme="light"]{
+  --bg:#f3faf7;--bg-2:#eaf5f0;--panel:#ffffff;--panel-2:#f1f8f5;--panel-3:#dff1e9;
+  --line:rgba(0,128,86,.12);--line-2:rgba(0,128,86,.22);
+  --text:#08120e;--muted:#5e7d71;--muted-2:#7b9a8e;
+  --accent:#00b875;--accent-2:#39ffb0;--accent-ink:#fff;--accent-soft:rgba(0,184,117,.1);
+  --income:#00b875;--income-soft:rgba(0,184,117,.1);
+  --expense:#e23d5c;--expense-soft:rgba(226,61,92,.1);
+  --blue:#1689c9;--blue-soft:rgba(22,137,201,.1);
+  --gold:#b8860b;--gold-soft:rgba(184,134,11,.12);
+  --shadow:0 16px 38px rgba(8,30,22,.12);
+}
+body::before{background:radial-gradient(70% 45% at 88% -8%,rgba(57,255,176,.13),transparent 62%),radial-gradient(55% 40% at -12% 22%,rgba(92,214,255,.06),transparent 62%),radial-gradient(50% 38% at 50% 112%,rgba(255,209,102,.04),transparent 62%)}
+.logo{background:linear-gradient(145deg,#10251f,#050a08);border:1px solid rgba(57,255,176,.35);box-shadow:0 12px 28px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.08)}
+.hero{border-color:rgba(57,255,176,.2);background:radial-gradient(120% 120% at 100% 0,rgba(57,255,176,.18),transparent 50%),linear-gradient(150deg,#101819,#070a0b 65%,#050607);border-radius:28px}
+.hero::after{background:radial-gradient(circle,rgba(57,255,176,.28),transparent 70%)}
+html[data-theme="light"] .hero{background:linear-gradient(145deg,#073b29,#042315);border-color:rgba(57,255,176,.3);color:#fff}
+.card,.insight-card{background:linear-gradient(155deg,rgba(19,26,28,.96),rgba(8,12,13,.96));border-color:rgba(57,255,176,.11);box-shadow:var(--glow)}
+html[data-theme="light"] .card,html[data-theme="light"] .insight-card{background:linear-gradient(155deg,#fff,#f5fbf8);box-shadow:0 12px 30px rgba(8,30,22,.08)}
+.card.pad{padding:18px}
+.icon-btn{width:46px;height:46px;font-size:20px}
+.greet .hi{font-size:12px}
+.greet .name{font-size:22px}
+.section-head h2{font-size:19px}
+.subtle,.setting-help,.balance-sub{font-size:13px}
+.link-btn{font-size:13px;padding:8px 4px}
+.chip{padding:9px 13px;font-size:12px}
+.chip.sq{min-height:40px;font-size:16px}
+.action{min-height:88px;padding:14px 5px}
+.action .ico{width:44px;height:44px;font-size:21px}
+.action .txt{font-size:12px}
+.tx{min-height:70px;padding:13px 4px;touch-action:manipulation}
+.tx-ico{width:47px;height:47px;font-size:21px}
+.tx-title{font-size:15px}
+.tx-meta{font-size:12px}
+.tx-amt{font-size:15px}
+.field-input,.field-select{min-height:52px;padding:12px 14px;font-size:16px}
+.filter-chip{min-height:42px;padding:0 15px;font-size:13px}
+.btn{min-height:48px;font-size:14px}
+.save-btn{min-height:56px;font-size:16px}
+.seg button{min-height:48px;font-size:13px}
+.qa{min-height:38px;font-size:12px}
+.tpl{min-height:40px;padding:9px 13px;font-size:12px}
+.cat-btn{min-height:60px;font-size:12px}
+.details-toggle{min-height:46px;font-size:13px}
+.img-thumb-btn{width:88px;height:88px}
+.stat-pill,.badge{padding:8px 12px;font-size:11px}
+.badge-row{gap:8px}
+.bottom-nav{background:rgba(3,6,7,.94);border-top:1px solid rgba(57,255,176,.18);box-shadow:0 -12px 34px rgba(0,0,0,.6)}
+html[data-theme="light"] .bottom-nav{background:rgba(243,250,247,.95)}
+.nav-item{min-height:60px;font-size:11px}
+.nav-item .ni{font-size:21px}
+.nav-add{width:60px;height:60px;border-radius:20px;font-size:31px;background:linear-gradient(145deg,#78ffc9,#00e58d);box-shadow:0 12px 30px rgba(57,255,176,.4)}
+button,.nav-item,.tx,.card,.chip,.filter-chip,.action{touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.field-input,.amount-input,.note-input{-webkit-user-select:text;user-select:text}
+.toast-inner{background:#0d1b17;border-color:rgba(57,255,176,.24)}
+.lock-overlay{background:rgba(2,5,5,.84)}
 </style>
 </head>
 <body>
@@ -548,7 +620,7 @@ html[data-theme="light"] .bottom-nav{background:rgba(241,247,244,.92)}
 "use strict";
 var KEY="ledgerly.v1",SECURE_KEY="ledgerly.secure.v1",BACKUP_FORMAT="ledgerly-encrypted-backup-v1";
 var PBKDF2_ITERATIONS=150000,cryptoKey=null,saltBytes=null,unlocked=false,saveQueue=Promise.resolve(),lastActivity=Date.now();
-var APP_VERSION="2.1",DEFAULT_UPDATE_URL="https://github.com/farrukhrajput2694/ledgerly-app/releases/latest/download/update.json";
+var APP_VERSION="2.2",DEFAULT_UPDATE_URL="https://github.com/farrukhrajput2694/ledgerly-app/releases/latest/download/update.json";
 var CATS={
  expense:[["Food","🍜"],["Transport","🚕"],["Shopping","🛍️"],["Bills","🧾"],["Home","🏠"],["Health","💊"],["Fun","🎮"],["Education","📚"],["Other","✨"]],
  income:[["Salary","💼"],["Freelance","🛠️"],["Business","📈"],["Gift","🎁"],["Invest","💹"],["Refund","↩️"],["Other","✨"]],
@@ -679,8 +751,8 @@ setInterval(function(){if(unlocked&&Date.now()-lastActivity>10*60*1000)lockApp()
 function showToast(msg,actionLabel,action){$("toastMsg").textContent=msg;var b=$("toastAction");b.textContent=actionLabel||"";b.classList.toggle("hidden",!actionLabel);b.onclick=function(){hideToast();if(action)action()};$("toast").classList.remove("hidden");clearTimeout(ui.toastTimer);ui.toastTimer=setTimeout(hideToast,actionLabel?5000:2400)}
 function hideToast(){$("toast").classList.add("hidden")}
 function celebrate(){var el=$("confetti");el.classList.remove("hidden");el.innerHTML="";var cs=["#4fe0ad","#8df5cf","#f7cf67","#7cc9ff","#ff8f80","#c9a8ff"];for(var i=0;i<44;i++){(function(i){var s=document.createElement("i");s.style.left=(Math.random()*100)+"%";s.style.background=cs[i%cs.length];s.style.animationDuration=(1.8+Math.random()*1.6)+"s";s.style.animationDelay=(Math.random()*.35)+"s";el.appendChild(s)})(i)}setTimeout(function(){el.classList.add("hidden");el.innerHTML=""},3600)}
-function applyTheme(){document.documentElement.dataset.theme=state.theme;var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=state.theme==="dark"?"#0a1f1c":"#f1f7f4";var t=$("themeBtn");if(t)t.textContent=state.theme==="dark"?"🌙":"☀️"}
-function setPage(p){ui.page=p;["home","history","debts","insights","settings"].forEach(function(x){$("page-"+x).classList.toggle("hidden",x!==p);var n=document.querySelector('.nav-item[data-page="'+x+'"]');if(n)n.classList.toggle("active",x===p)});if(p==="history")renderHistory();if(p==="debts")renderDebts();if(p==="insights")renderInsights();if(p==="settings")renderSettings();window.scrollTo({top:0,behavior:"smooth"})}
+function applyTheme(){document.documentElement.dataset.theme=state.theme;var dark=state.theme!=="light";var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=dark?"#050607":"#f3faf7";var t=$("themeBtn");if(t)t.textContent=dark?"🌙":"☀️";if(window.HisaabNative&&window.HisaabNative.setTheme)try{window.HisaabNative.setTheme(state.theme)}catch(e){}}
+function setPage(p){ui.page=p;["home","history","debts","insights","settings"].forEach(function(x){$("page-"+x).classList.toggle("hidden",x!==p);var n=document.querySelector('.nav-item[data-page="'+x+'"]');if(n)n.classList.toggle("active",x===p)});if(p==="history")renderHistory();if(p==="debts")renderDebts();if(p==="insights")renderInsights();if(p==="settings")renderSettings();try{window.scrollTo(0,0)}catch(e){}}
 function renderHero(){var mt=txsForMonth(ui.month),inc=sum(mt,"income"),exp=sum(mt,"expense"),bal=netCash(state.transactions),loans=loanStats(state.transactions),saved=inc-exp,rate=inc>0?Math.round(saved/inc*100):0;$("greeting").textContent=greeting();$("heroBalance").textContent=money(bal);$("heroMonth").textContent=monthLabel(ui.month);$("heroMonthBtn").textContent=ui.month===ym(new Date())?"This month":shortMonth(ui.month);$("heroSaved").textContent=inc>0?rate+"% saved this month":"Add income to see savings rate";$("heroIncome").textContent=money(inc);$("heroExpense").textContent=money(exp);$("heroOwed").textContent=money(loans.owed);$("heroIOwe").textContent=money(loans.iowe)}
 function levelInfo(){
  var n=state.transactions.length,saved=0,months={};

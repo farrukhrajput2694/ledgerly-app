@@ -5,12 +5,15 @@ import android.app.DownloadManager;
 import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
+import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Environment;
 import android.view.KeyEvent;
+import android.view.View;
 import android.webkit.CookieManager;
 import android.webkit.DownloadListener;
+import android.webkit.JavascriptInterface;
 import android.webkit.URLUtil;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
@@ -33,16 +36,27 @@ public class MainActivity extends Activity {
         web = new WebView(this);
         setContentView(web);
 
+        getWindow().setStatusBarColor(Color.parseColor("#050607"));
+        getWindow().setNavigationBarColor(Color.parseColor("#050607"));
+        web.setBackgroundColor(Color.parseColor("#050607"));
+        web.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        web.setHorizontalScrollBarEnabled(false);
+        web.setVerticalScrollBarEnabled(false);
+
         WebSettings settings = web.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
         settings.setDatabaseEnabled(true);
         settings.setAllowFileAccess(true);
         settings.setAllowContentAccess(true);
-        settings.setLoadWithOverviewMode(true);
+        settings.setLoadWithOverviewMode(false);
         settings.setUseWideViewPort(true);
+        settings.setSupportZoom(false);
+        settings.setBuiltInZoomControls(false);
+        settings.setDisplayZoomControls(false);
         settings.setCacheMode(WebSettings.LOAD_NO_CACHE);
 
+        web.addJavascriptInterface(new JsBridge(), "HisaabNative");
         web.setWebViewClient(new WebViewClient());
         web.setDownloadListener(new DownloadListener() {
             @Override
@@ -54,7 +68,7 @@ public class MainActivity extends Activity {
                     if (cookies != null) request.addRequestHeader("cookie", cookies);
                     if (userAgent != null) request.addRequestHeader("User-Agent", userAgent);
                     request.setMimeType(mimeType);
-                    request.setDescription("Downloading Ledgerly update");
+                    request.setDescription("Downloading Hisaab update");
                     request.setTitle(fileName);
                     request.allowScanningByMediaScanner();
                     request.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
@@ -143,5 +157,33 @@ public class MainActivity extends Activity {
             return true;
         }
         return super.onKeyDown(keyCode, event);
+    }
+
+    private class JsBridge {
+        @JavascriptInterface
+        public void setTheme(final String theme) {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    boolean light = "light".equals(theme);
+                    int bar = Color.parseColor(light ? "#F3FAF7" : "#050607");
+                    getWindow().setStatusBarColor(bar);
+                    getWindow().setNavigationBarColor(bar);
+                    web.setBackgroundColor(bar);
+
+                    View decor = getWindow().getDecorView();
+                    int flags = decor.getSystemUiVisibility();
+                    if (android.os.Build.VERSION.SDK_INT >= 23) {
+                        if (light) flags |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+                        else flags &= ~View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+                    }
+                    if (android.os.Build.VERSION.SDK_INT >= 26) {
+                        if (light) flags |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+                        else flags &= ~View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+                    }
+                    decor.setSystemUiVisibility(flags);
+                }
+            });
+        }
     }
 }
